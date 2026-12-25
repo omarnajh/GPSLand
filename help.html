@@ -2,722 +2,1508 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>صفحة المساعدة - Help Page | GPS Coordinate Plotter</title>
-  <link rel="stylesheet" href="main.css">
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="دليل استخدام مِساحة — استوديو الأراضي والإحداثيات: الرسم على الخريطة، تعديل الرؤوس، إدخال UTM و Lat/Lon و DMS، إدارة الأراضي، الطباعة والتقارير، الاستيراد والتصدير والاختصارات.">
+  <title>دليل الاستخدام | مِساحة — استوديو الأراضي والإحداثيات</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Cpath d='M32 12c-8 0-14 6-14 14 0 10 14 26 14 26s14-16 14-26c0-8-6-14-14-14zm0 19a5 5 0 110-10 5 5 0 010 10z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <style>
-    .help-container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 2rem;
+    :root{
+      --teal-950:#042f2e; --teal-900:#134e4a; --teal-800:#115e59; --teal-700:#0f766e; --teal-600:#0d9488;
+      --teal-100:#ccfbf1; --teal-50:#f0fdfa;
+      --slate-950:#020617; --slate-900:#0f172a; --slate-800:#1e293b; --slate-700:#334155; --slate-600:#475569;
+      --slate-500:#64748b; --slate-400:#94a3b8; --slate-300:#cbd5e1; --slate-200:#e2e8f0; --slate-100:#f1f5f9; --slate-50:#f8fafc;
+      --amber:#f59e0b; --amber-100:#fef3c7; --radius:20px;
     }
-    
-    .language-toggle {
-      text-align: center;
-      margin-bottom: 2rem;
+    *{box-sizing:border-box}
+    [hidden]{display:none !important}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0; background:linear-gradient(180deg,#f8fafc 0%,#eef4f6 100%); color:var(--slate-800);
+      font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif; font-size:14px; line-height:1.7;
+      -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
     }
-    
-    .language-btn {
-      background: #3498db;
-      color: white;
-      border: none;
-      padding: 0.75rem 1.5rem;
-      margin: 0 0.5rem;
-      border-radius: 8px;
-      cursor: pointer;
-      font-family: 'Cairo', sans-serif;
-      font-weight: 600;
-      transition: all 0.3s ease;
+    a{color:var(--teal-700); text-decoration:none}
+    a:hover{text-decoration:underline}
+    i{flex-shrink:0}
+    .wrap{max-width:1120px; margin:0 auto; padding:22px 20px 40px}
+
+    /* ── Top bar ─────────────────────────────────────────────── */
+    .top{
+      position:sticky; top:0; z-index:50; background:rgba(255,255,255,.9);
+      backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+      border-bottom:1px solid rgba(15,23,42,.07); box-shadow:0 4px 20px -16px rgba(15,23,42,.25);
     }
-    
-    .language-btn:hover {
-      background: #2980b9;
-      transform: translateY(-2px);
+    .top-inner{max-width:1120px; margin:0 auto; padding:9px 20px; display:flex; align-items:center; gap:12px}
+    .brand{display:flex; align-items:center; gap:10px; color:inherit; text-decoration:none !important; min-width:0}
+    .brand-mark{
+      width:40px; height:40px; border-radius:13px; flex-shrink:0; display:grid; place-items:center;
+      background:linear-gradient(140deg,#0d9488,#115e59 55%,#0f172a); color:#fff;
+      box-shadow:0 8px 18px -8px rgba(13,148,136,.65);
     }
-    
-    .language-btn.active {
-      background: #2c3e50;
+    .brand-mark svg{width:26px; height:26px}
+    .brand-text{display:flex; flex-direction:column; line-height:1.25; min-width:0}
+    .brand-text strong{font-size:16px; font-weight:800; color:var(--slate-900)}
+    .brand-text small{font-size:9.5px; font-weight:700; color:var(--slate-500); letter-spacing:.2px; white-space:nowrap}
+    .top-actions{margin-inline-start:auto; display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end}
+    .lang-switch{display:inline-flex; background:var(--slate-100); border:1px solid var(--slate-200); border-radius:11px; padding:3px; gap:2px}
+    .lang-switch button{
+      border:0; background:transparent; color:var(--slate-600); font-family:inherit; font-weight:700; font-size:12px;
+      padding:5px 12px; border-radius:8px; cursor:pointer; transition:all .18s ease; line-height:1.5;
     }
-    
-    .help-content {
-      background: white;
-      border-radius: 15px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-      padding: 2rem;
-      margin-bottom: 2rem;
+    .lang-switch button:hover{color:var(--teal-700)}
+    .lang-switch button.active{background:#fff; color:var(--teal-700); box-shadow:0 2px 8px -2px rgba(15,23,42,.18)}
+
+    /* ── Buttons ─────────────────────────────────────────────── */
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:11px 20px; border-radius:12px;
+      font-family:inherit; font-weight:700; font-size:13.5px; line-height:1.5; cursor:pointer; border:1px solid transparent;
+      transition:transform .16s ease, box-shadow .16s ease, background .16s ease, color .16s ease; text-decoration:none !important; white-space:nowrap;
     }
-    
-    .help-section {
-      margin-bottom: 2rem;
-      padding-bottom: 2rem;
-      border-bottom: 1px solid #ecf0f1;
+    .btn:hover{transform:translateY(-1px)}
+    .btn:active{transform:translateY(0)}
+    .btn-sm{padding:7px 14px; font-size:12.5px; border-radius:10px}
+    .btn-primary{background:linear-gradient(135deg,#0d9488,#0f766e); color:#fff; box-shadow:0 8px 18px -10px rgba(13,148,136,.7)}
+    .btn-primary:hover{box-shadow:0 12px 22px -10px rgba(13,148,136,.8)}
+    .btn-light{background:#fff; color:var(--teal-800); box-shadow:0 10px 24px -12px rgba(0,0,0,.45)}
+    .btn-ghost-light{background:rgba(255,255,255,.08); color:#fff; border-color:rgba(255,255,255,.32)}
+    .btn-ghost-light:hover{background:rgba(255,255,255,.16)}
+
+    /* ── Hero ────────────────────────────────────────────────── */
+    .hero{
+      position:relative; overflow:hidden; border-radius:24px; padding:38px 36px 34px; color:#fff;
+      background:
+        radial-gradient(600px 260px at 88% -10%, rgba(251,191,36,.22), transparent 60%),
+        radial-gradient(520px 300px at 4% 110%, rgba(45,212,191,.28), transparent 62%),
+        linear-gradient(135deg,#0f172a 0%,#134e4a 55%,#0f766e 100%);
+      box-shadow:0 26px 50px -30px rgba(15,23,42,.55);
     }
-    
-    .help-section:last-child {
-      border-bottom: none;
+    .hero::after{
+      content:""; position:absolute; inset-inline-end:-60px; bottom:-80px; width:320px; height:320px; border-radius:50%;
+      border:1.5px dashed rgba(255,255,255,.14); pointer-events:none;
     }
-    
-    .help-section h2 {
-      color: #2c3e50;
-      font-size: 1.5rem;
-      margin-bottom: 1rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
+    .hero-badge{
+      display:inline-flex; align-items:center; gap:7px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.18);
+      color:#ccfbf1; font-size:11.5px; font-weight:700; padding:5px 12px; border-radius:999px; margin-bottom:14px;
     }
-    
-    .help-section h3 {
-      color: #34495e;
-      font-size: 1.2rem;
-      margin: 1.5rem 0 1rem 0;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
+    .hero h1{font-size:29px; line-height:1.45; font-weight:800; margin:0 0 10px; letter-spacing:-.2px}
+    .hero h1 em{font-style:normal; color:#fde68a}
+    .hero p{margin:0; max-width:720px; font-size:13.8px; line-height:1.95; color:#d1fae5; font-weight:500}
+    .hero-chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:18px}
+    .hero-chips span{
+      display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:700; color:#e2e8f0;
+      background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14); padding:5px 12px; border-radius:999px;
     }
-    
-    .help-section p {
-      line-height: 1.6;
-      margin-bottom: 1rem;
-      color: #555;
+    .hero-chips i{color:#5eead4; font-size:11px}
+    .hero-cta{display:flex; flex-wrap:wrap; gap:10px; margin-top:22px}
+
+    /* ── TOC ─────────────────────────────────────────────────── */
+    .toc{display:flex; flex-wrap:wrap; gap:8px; margin:18px 2px 2px}
+    .toc a{
+      display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid var(--slate-200); color:var(--slate-600);
+      font-size:12px; font-weight:700; padding:6px 13px; border-radius:999px; transition:all .16s ease; text-decoration:none !important;
     }
-    
-    .help-section ul {
-      margin: 1rem 0;
-      padding-right: 1.5rem;
+    .toc a i{font-size:10.5px; color:var(--teal-600)}
+    .toc a:hover{border-color:var(--teal-600); color:var(--teal-700); background:var(--teal-50)}
+
+    /* ── Sections ────────────────────────────────────────────── */
+    .section{
+      background:#fff; border:1px solid var(--slate-100); border-radius:var(--radius); padding:26px 28px 24px;
+      margin-top:20px; box-shadow:0 16px 36px -28px rgba(15,23,42,.35); scroll-margin-top:82px;
     }
-    
-    .help-section li {
-      margin-bottom: 0.5rem;
-      line-height: 1.6;
-      color: #555;
+    .section-head{display:flex; align-items:flex-start; gap:13px; margin-bottom:8px}
+    .sec-icon{
+      width:44px; height:44px; border-radius:14px; flex-shrink:0; display:grid; place-items:center; color:#fff; font-size:18px;
+      background:linear-gradient(140deg,#14b8a6,#0f766e); box-shadow:0 10px 20px -10px rgba(13,148,136,.75);
     }
-    
-    .code-block {
-      background: #f8f9fa;
-      border: 1px solid #e9ecef;
-      border-radius: 8px;
-      padding: 1rem;
-      margin: 1rem 0;
-      font-family: 'Courier New', monospace;
-      font-size: 0.9rem;
-      color: #495057;
-      direction: ltr;
-      text-align: left;
+    .sec-icon.amber{background:linear-gradient(140deg,#fbbf24,#d97706); box-shadow:0 10px 20px -10px rgba(217,119,6,.65)}
+    .sec-icon.blue{background:linear-gradient(140deg,#38bdf8,#0369a1); box-shadow:0 10px 20px -10px rgba(3,105,161,.6)}
+    .sec-icon.violet{background:linear-gradient(140deg,#a78bfa,#6d28d9); box-shadow:0 10px 20px -10px rgba(109,40,217,.55)}
+    .sec-icon.rose{background:linear-gradient(140deg,#fb7185,#be123c); box-shadow:0 10px 20px -10px rgba(190,18,60,.55)}
+    .section h2{font-size:20px; font-weight:800; margin:0 0 3px; color:var(--slate-900); line-height:1.5}
+    .lead{font-size:13px; color:var(--slate-500); line-height:1.9; margin:0; font-weight:500}
+    .section h3{
+      display:flex; align-items:center; gap:8px; font-size:14.5px; font-weight:800; color:var(--slate-800);
+      margin:24px 0 10px; padding-top:2px;
     }
-    
-    .feature-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 1.5rem;
-      margin: 1.5rem 0;
+    .section h3:first-of-type{margin-top:16px}
+    .section h3 i{color:var(--teal-600); font-size:13px}
+    .section p{margin:8px 0; font-size:13px; color:var(--slate-600); line-height:1.9}
+
+    /* ── Grids & cards ───────────────────────────────────────── */
+    .grid-2{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:12px}
+    .grid-3{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:12px}
+    .mini{background:var(--slate-50); border:1px solid var(--slate-100); border-radius:14px; padding:14px 15px}
+    .mini.teal{background:linear-gradient(160deg,#f0fdfa,#ecfeff); border-color:#ccfbf1}
+    .mini h4{display:flex; align-items:center; gap:8px; font-size:13px; font-weight:800; color:var(--slate-800); margin:0 0 5px}
+    .mini h4 i{color:var(--teal-600); font-size:12.5px}
+    .mini p{font-size:12.3px; color:var(--slate-600); line-height:1.85; margin:0}
+    .mini p + p{margin-top:5px}
+    .mini .tag{
+      display:inline-block; font-size:10px; font-weight:800; color:var(--teal-700); background:var(--teal-100);
+      padding:1px 8px; border-radius:999px; margin-inline-start:4px; vertical-align:middle;
     }
-    
-    .feature-card {
-      background: #f8f9fa;
-      border-radius: 10px;
-      padding: 1.5rem;
-      border-left: 4px solid #3498db;
+
+    /* ── Steps ───────────────────────────────────────────────── */
+    .steps{display:grid; gap:9px; margin-top:12px}
+    .step{display:flex; gap:12px; align-items:flex-start; background:var(--slate-50); border:1px solid var(--slate-100); border-radius:13px; padding:11px 13px}
+    .step .num{
+      width:28px; height:28px; border-radius:50%; flex-shrink:0; display:grid; place-items:center; color:#fff;
+      font-size:12.5px; font-weight:800; background:linear-gradient(140deg,#14b8a6,#0f766e); box-shadow:0 6px 12px -6px rgba(13,148,136,.7);
     }
-    
-    .feature-card h4 {
-      color: #2c3e50;
-      margin-bottom: 1rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
+    .step b{display:block; font-size:13px; font-weight:800; color:var(--slate-800); margin-bottom:1px}
+    .step p{margin:0; font-size:12.5px; color:var(--slate-600); line-height:1.85}
+
+    /* ── Lists ───────────────────────────────────────────────── */
+    .ticks{list-style:none; padding:0; margin:8px 0; display:grid; gap:6px}
+    .ticks li{position:relative; padding-inline-start:22px; font-size:12.7px; color:var(--slate-600); line-height:1.85}
+    .ticks li::before{content:"✓"; position:absolute; inset-inline-start:2px; top:0; color:var(--teal-600); font-weight:800; font-size:12px}
+    .ticks li b{color:var(--slate-800)}
+
+    /* ── Tables ──────────────────────────────────────────────── */
+    .table-wrap{overflow-x:auto; border:1px solid var(--slate-100); border-radius:14px; margin:10px 0 4px; background:#fff}
+    table{width:100%; border-collapse:collapse; min-width:560px}
+    th{
+      background:var(--teal-50); color:var(--teal-900); text-align:start; font-size:11.5px; font-weight:800;
+      padding:9px 12px; border-bottom:1px solid #d5f5ef; white-space:nowrap;
     }
-    
-    .step-list {
-      counter-reset: step-counter;
+    td{padding:9px 12px; font-size:12.4px; color:var(--slate-600); border-bottom:1px solid var(--slate-100); vertical-align:top; line-height:1.8}
+    tr:last-child td{border-bottom:0}
+    td strong{color:var(--slate-800); font-weight:700}
+    td i{color:var(--teal-600); font-size:11.5px; margin-inline-end:5px}
+    td code{white-space:nowrap}
+    .table-compact td, .table-compact th{padding:7px 11px}
+
+    /* ── Code & keys ─────────────────────────────────────────── */
+    kbd{
+      display:inline-block; direction:ltr; unicode-bidi:isolate; background:#fff; border:1px solid var(--slate-300); border-bottom-width:2px;
+      border-radius:6px; padding:1px 7px; font-family:ui-monospace,Consolas,'Courier New',monospace; font-size:11.5px; font-weight:700;
+      color:var(--slate-800); line-height:1.65; white-space:nowrap; margin:1px 2px; box-shadow:0 1px 0 rgba(15,23,42,.06);
     }
-    
-    .step-item {
-      counter-increment: step-counter;
-      margin-bottom: 1.5rem;
-      padding: 1rem;
-      background: #f8f9fa;
-      border-radius: 8px;
-      border-right: 4px solid #3498db;
+    code{
+      background:var(--slate-100); color:var(--teal-800); border-radius:6px; padding:1px 6px;
+      font-family:ui-monospace,Consolas,'Courier New',monospace; font-size:11.8px; direction:ltr; unicode-bidi:embed; white-space:nowrap;
     }
-    
-    .step-item::before {
-      content: counter(step-counter);
-      background: #3498db;
-      color: white;
-      width: 25px;
-      height: 25px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: bold;
-      margin-left: 0.5rem;
-      font-size: 0.9rem;
+    .code-block{
+      display:block; direction:ltr; text-align:left; background:#0f172a; color:#e2e8f0; border-radius:12px; padding:10px 13px;
+      margin:8px 0; font-family:ui-monospace,Consolas,'Courier New',monospace; font-size:11.8px; line-height:1.95; overflow-x:auto;
+      letter-spacing:.2px; unicode-bidi:isolate;
     }
-    
-    .back-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: #3498db;
-      color: white;
-      text-decoration: none;
-      padding: 0.75rem 1.5rem;
-      border-radius: 8px;
-      font-weight: 600;
-      transition: all 0.3s ease;
-      margin-bottom: 2rem;
+    .code-block .cm{color:#64748b}
+
+    /* ── Callouts ────────────────────────────────────────────── */
+    .note, .tip, .warn{
+      display:flex; gap:9px; align-items:flex-start; padding:10px 13px; border-radius:12px; font-size:12.4px; line-height:1.85; margin:12px 0;
+      border:1px solid transparent;
     }
-    
-    .back-btn:hover {
-      background: #2980b9;
-      transform: translateY(-2px);
+    .note i, .tip i, .warn i{margin-top:4px; font-size:12px}
+    .note{background:#eff6ff; border-color:#dbeafe; color:#1e40af}
+    .tip{background:#f0fdfa; border-color:#ccfbf1; color:#115e59}
+    .warn{background:#fffbeb; border-color:#fde68a; color:#92400e}
+    .note b, .tip b, .warn b{font-weight:800}
+
+    /* ── FAQ ─────────────────────────────────────────────────── */
+    .faq{display:grid; gap:8px; margin-top:12px}
+    .faq details{background:var(--slate-50); border:1px solid var(--slate-100); border-radius:12px; padding:0 14px; transition:border-color .16s ease, background .16s ease}
+    .faq details[open]{background:#fff; border-color:var(--teal-100); box-shadow:0 10px 24px -20px rgba(13,148,136,.5)}
+    .faq summary{
+      list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:12px;
+      padding:11px 0; font-size:12.8px; font-weight:800; color:var(--slate-800); line-height:1.7; user-select:none;
     }
-    
-    .content-arabic {
-      display: block;
+    .faq summary::-webkit-details-marker{display:none}
+    .faq summary::after{content:"+"; flex-shrink:0; width:22px; height:22px; border-radius:7px; background:var(--teal-50); color:var(--teal-700); display:grid; place-items:center; font-size:15px; font-weight:800; line-height:1}
+    .faq details[open] summary::after{content:"−"; background:var(--teal-700); color:#fff}
+    .faq details p{margin:0 0 12px; font-size:12.4px; color:var(--slate-600); line-height:1.95}
+    .faq details p + p{margin-top:-6px}
+
+    /* ── Credit cards ────────────────────────────────────────── */
+    .credit{
+      display:flex; align-items:center; gap:14px; flex-wrap:wrap; background:linear-gradient(135deg,#0f172a,#134e4a 60%,#0f766e);
+      color:#e2e8f0; border-radius:16px; padding:18px 20px; margin-top:14px;
     }
-    
-    .content-english {
-      display: none;
+    .credit .avatar{
+      width:46px; height:46px; border-radius:14px; display:grid; place-items:center; font-size:18px; color:#0f172a; font-weight:800;
+      background:linear-gradient(140deg,#fde68a,#fbbf24); box-shadow:0 8px 18px -8px rgba(251,191,36,.6); flex-shrink:0;
     }
-    
-    .content-english.show {
-      display: block;
+    .credit b{display:block; font-size:14px; color:#fff; font-weight:800}
+    .credit span{font-size:12px; color:#a7f3d0; line-height:1.8}
+    .credit a{color:#fde68a; font-weight:700; direction:ltr; unicode-bidi:embed}
+    .pill-row{display:flex; flex-wrap:wrap; gap:7px; margin-top:10px}
+    .pill{display:inline-flex; align-items:center; gap:6px; background:var(--slate-100); color:var(--slate-600); font-size:11.3px; font-weight:700; padding:4px 11px; border-radius:999px}
+    .pill i{color:var(--teal-600); font-size:10.5px}
+
+    /* ── Footer & back to top ────────────────────────────────── */
+    .foot{
+      margin-top:34px; padding:26px 20px 30px; text-align:center; color:#cbd5e1; font-size:12px; line-height:2.1;
+      background:linear-gradient(135deg,#0f172a,#134e4a);
     }
-    
-    .content-arabic.hide {
-      display: none;
+    .foot strong{color:#fff; font-weight:800}
+    .foot a{color:#5eead4; font-weight:700}
+    .foot .foot-links{display:flex; justify-content:center; flex-wrap:wrap; gap:6px 18px; margin-top:6px}
+    .to-top{
+      position:fixed; inset-inline-end:18px; bottom:18px; width:42px; height:42px; border-radius:50%; border:0; cursor:pointer; z-index:60;
+      background:linear-gradient(140deg,#14b8a6,#0f766e); color:#fff; font-size:15px; display:grid; place-items:center;
+      box-shadow:0 12px 24px -10px rgba(13,148,136,.7); opacity:0; pointer-events:none; transform:translateY(8px); transition:all .22s ease;
+    }
+    .to-top.show{opacity:1; pointer-events:auto; transform:translateY(0)}
+
+    /* ── Responsive ──────────────────────────────────────────── */
+    @media (max-width:860px){
+      .wrap{padding:16px 14px 32px}
+      .top-inner{padding:8px 14px}
+      .hero{padding:26px 20px 24px; border-radius:20px}
+      .hero h1{font-size:22px}
+      .hero p{font-size:12.8px}
+      .grid-2, .grid-3{grid-template-columns:1fr}
+      .section{padding:20px 16px 18px; border-radius:17px}
+      .section h2{font-size:17.5px}
+      .sec-icon{width:38px; height:38px; border-radius:12px; font-size:15px}
+    }
+    @media (max-width:560px){
+      .brand-text small{display:none}
+      .brand-text strong{font-size:14.5px}
+      .brand-mark{width:36px; height:36px; border-radius:11px}
+      .top-actions{gap:6px}
+      .lang-switch button{padding:5px 9px; font-size:11px}
+      .btn-sm{padding:7px 10px; font-size:11.5px}
+      .hero-cta .btn{flex:1 1 auto}
+      .hero-chips span{font-size:10.8px; padding:4px 10px}
+    }
+
+    @media print{
+      body{background:#fff}
+      .top, .foot, .to-top, .toc, .hero-cta{display:none !important}
+      .wrap{max-width:none; padding:0}
+      .hero{border-radius:0; box-shadow:none; margin-bottom:10px; print-color-adjust:exact; -webkit-print-color-adjust:exact}
+      .section{box-shadow:none; border-color:#cbd5e1; break-inside:avoid}
+      details{break-inside:avoid}
     }
   </style>
 </head>
-<body>
-  <!-- Header -->
-  <header class="header">
-    <div class="container">
-      <h1><i class="fas fa-question-circle"></i> صفحة المساعدة - Help Page</h1>
-      <p>GPS Coordinate Plotter - دليل الاستخدام الشامل</p>
+<body id="top">
+
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="index.html" aria-label="Misaaha">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8 29.5 14.5 10l9.5 7.5L31 8l2 21.5-13 4.5L8 29.5Z" fill="rgba(255,255,255,.16)" stroke="white" stroke-width="2.4" stroke-linejoin="round"/>
+          <circle cx="14.5" cy="10" r="2.6" fill="#fbbf24"/>
+          <circle cx="24" cy="17.5" r="2.6" fill="white"/>
+          <circle cx="31" cy="8" r="2.6" fill="#fbbf24"/>
+          <circle cx="20" cy="34" r="2.2" fill="white"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong data-brand-name>مِساحة</strong>
+        <small data-brand-sub>دليل الاستخدام • الإصدار 3.0.0</small>
+      </span>
+    </a>
+    <div class="top-actions">
+      <div class="lang-switch" role="group" aria-label="اللغة / Language">
+        <button type="button" data-set-lang="ar" class="active" aria-pressed="true">العربية</button>
+        <button type="button" data-set-lang="en" aria-pressed="false">English</button>
+      </div>
+      <a class="btn btn-primary btn-sm" href="index.html" data-open-app><i class="fa-solid fa-map"></i><span>فتح التطبيق</span></a>
     </div>
-  </header>
+  </div>
+</header>
 
-  <!-- Main Content -->
-  <main class="main-content">
-    <div class="help-container">
-      <!-- Back Button -->
-      <a href="index.html" class="back-btn">
-        <i class="fas fa-arrow-right"></i>
-        العودة للتطبيق - Back to Application
-      </a>
+<!-- ══════════════════════════ ARABIC ══════════════════════════ -->
+<main class="wrap" data-lang="ar">
 
-      <!-- Language Toggle -->
-      <div class="language-toggle">
-        <button class="language-btn active" onclick="switchLanguage('arabic')">
-          <i class="fas fa-language"></i> العربية
-        </button>
-        <button class="language-btn" onclick="switchLanguage('english')">
-          <i class="fas fa-language"></i> English
-        </button>
-      </div>
+  <section class="hero">
+    <span class="hero-badge"><i class="fa-solid fa-book-open"></i> دليل الاستخدام الكامل • الإصدار 3.0.0</span>
+    <h1>كل ما تحتاجه لإدارة أراضيك ورسمها وطباعتها <em>من مكان واحد</em></h1>
+    <p>مِساحة استوديو خرائط وأراضٍ يعمل بالكامل داخل المتصفح: ارسم الحدود على الخريطة، الصق إحداثيات UTM أو Lat/Lon أو DMS، أدر الأراضي والخطوط والعلامات، ثم اطبع تقريرًا مساحيًا احترافيًا بصيغة PDF أو PNG أو عبر الطابعة — دون الحاجة إلى مفتاح API.</p>
+    <div class="hero-chips">
+      <span><i class="fa-solid fa-key"></i> بدون مفتاح API</span>
+      <span><i class="fa-solid fa-bolt"></i> يعمل مباشرة في المتصفح</span>
+      <span><i class="fa-solid fa-print"></i> طباعة حتى 300 DPI</span>
+      <span><i class="fa-solid fa-language"></i> عربي / English</span>
+      <span><i class="fa-solid fa-shield-halved"></i> بياناتك على جهازك</span>
+    </div>
+    <div class="hero-cta">
+      <a class="btn btn-light" href="index.html"><i class="fa-solid fa-map-location-dot"></i> فتح التطبيق الآن</a>
+      <a class="btn btn-ghost-light" href="#ar-quick"><i class="fa-solid fa-bolt"></i> البدء السريع</a>
+    </div>
+  </section>
 
-      <!-- Arabic Content -->
-      <div class="help-content">
-        <div class="content-arabic" id="help-ar">
-          <section class="help-section">
-            <h2><i class="fas fa-map-marked-alt"></i> دليل البدء السريع: كيفية استخدام أداة رسم الإحداثيات</h2>
-            <ol class="step-list">
-              <li class="step-item">افتح الصفحة الرئيسية (index.html) وستظهر لك الخريطة.</li>
-              <li class="step-item">انقر على الخريطة لإضافة نقاط GPS. يمكنك إضافة أكثر من نقطتين لرسم مضلع.</li>
-              <li class="step-item">بعد إضافة 3 نقاط أو أكثر، انقر بزر الفأرة الأيمن على الخريطة لعرض قائمة منبثقة:
-                <ul>
-                  <li>رسم مضلع وعرض البيانات: يرسم مضلعاً ويعرض المساحة والمحيط وعدد النقاط.</li>
-                  <li>الحصول على جميع المسافات: يعرض المسافات بين كل نقطتين متتاليتين.</li>
-                  <li>نسخ نقاط GPS إلى المدخل: ينسخ الإحداثيات إلى مربع الإدخال بالتنسيق المختار.</li>
-                </ul>
-              </li>
-              <li class="step-item">يمكنك تعديل المضلع بسحب النقاط أو النقر عليه ثم الضغط على زر "تم" بعد الانتهاء.</li>
-              <li class="step-item">انقر بزر الفأرة الأيمن على أي مضلع لعرض قائمة:
-                <ul>
-                  <li>نسخ إحداثيات GPS إلى المدخل</li>
-                  <li>حذف المضلع</li>
-                </ul>
-              </li>
-              <li class="step-item">نتائج الحسابات (المساحة، المحيط، عدد النقاط) والمسافات بين النقاط تظهر في البطاقات أعلى الصفحة.</li>
-              <li class="step-item">يمكنك تصدير أو استيراد البيانات، أو نسخ الإحداثيات، أو طباعة الخريطة من خلال الأزرار أسفل الصفحة.</li>
-              <li class="step-item">يمكنك اختيار اللغة (العربية أو الإنجليزية) من الأعلى لتغيير لغة الواجهة.</li>
-            </ol>
-          </section>
-          <section class="help-section">
-            <h2><i class="fas fa-star"></i> الميزات الرئيسية</h2>
-            <ul>
-              <li>أنواع خرائط متعددة: طرق، أقمار صناعية، هجينة، وتضاريس</li>
-              <li>عرض الإحداثيات في الوقت الفعلي عند النقر على الخريطة</li>
-              <li>تحويل تلقائي بين UTM و Lat/Lng مع التحقق من صحة البيانات</li>
-              <li>رسم خطوط وقياس المسافة بين نقطتين</li>
-              <li>تحرير متقدم للمضلعات: سحب النقاط، إضافة/إزالة بالنقر المزدوج، تحديث فوري للنتائج</li>
-              <li>إدارة عدة مضلعات في نفس الوقت مع ألوان مميزة لكل مضلع</li>
-              <li>تخصيص الألوان والشفافية واسم المزارع/المالك</li>
-              <li>حساب المساحة بالدونم، المحيط بالأمتار، والمسافات بين النقاط</li>
-              <li>تصدير واستيراد البيانات بصيغ JSON, CSV, KML</li>
-              <li>دعم الطباعة (A4) للخرائط والنتائج</li>
-              <li>حفظ تلقائي للبيانات وإدارة تاريخ التعديلات</li>
-              <li>دعم كامل للعربية والإنجليزية مع تبديل فوري</li>
-              <li>عداد زوار محلي يظهر في التذييل</li>
-              <li>إشعارات فورية وحالة تحميل</li>
-              <li>اختصارات لوحة المفاتيح للوصول السريع</li>
-              <li>دعم كامل للأجهزة المحمولة وتصميم متجاوب</li>
-            </ul>
-          </section>
-        </div>
-        <div class="content-english" id="help-en">
-          <section class="help-section">
-            <h2><i class="fas fa-map-marked-alt"></i> Quick Start Guide: How to Use the GPS Coordinate Plotter</h2>
-            <ol class="step-list">
-              <li class="step-item">Open the main page (index.html) and the map will appear.</li>
-              <li class="step-item">Click on the map to add GPS points. You can add more than two points to draw a polygon.</li>
-              <li class="step-item">After adding 3 or more points, right-click on the map to show a popup menu:
-                <ul>
-                  <li>Draw Polygon & Show Data: Draws a polygon and displays area, perimeter, and point count.</li>
-                  <li>Get All Distances: Shows distances between each pair of consecutive points.</li>
-                  <li>Copy GPS Points to Input: Copies coordinates to the input box in the selected format.</li>
-                </ul>
-              </li>
-              <li class="step-item">You can edit the polygon by dragging points or clicking it, then press "Done" when finished.</li>
-              <li class="step-item">Right-click any polygon to show a menu:
-                <ul>
-                  <li>Copy GPS Coordinates to Input</li>
-                  <li>Delete Polygon</li>
-                </ul>
-              </li>
-              <li class="step-item">Calculation results (area, perimeter, point count) and distances appear in the cards at the top of the page.</li>
-              <li class="step-item">You can export/import data, copy coordinates, or print the map using the buttons at the bottom of the page.</li>
-              <li class="step-item">You can select the language (Arabic or English) from the top to change the interface language.</li>
-            </ol>
-          </section>
-          <section class="help-section">
-            <h2><i class="fas fa-star"></i> Main Features</h2>
-            <ul>
-              <li>Multiple map types: Roadmap, Satellite, Hybrid, and Terrain</li>
-              <li>Real-time coordinate display when clicking the map</li>
-              <li>Automatic conversion between UTM and Lat/Lng with validation</li>
-              <li>Draw lines and measure distance between two points</li>
-              <li>Advanced polygon editing: drag points, double-click to add/remove, instant updates</li>
-              <li>Manage multiple polygons at once, each with a unique color</li>
-              <li>Customize colors, opacity, and farmer/owner name</li>
-              <li>Calculate area (dunam), perimeter (meters), and distances between points</li>
-              <li>Export/import data in JSON, CSV, and KML formats</li>
-              <li>Print (A4) maps and results</li>
-              <li>Auto-save data and manage edit history</li>
-              <li>Full support for Arabic and English with instant switching</li>
-              <li>Local visitor counter in the footer</li>
-              <li>Instant notifications and loading indicators</li>
-              <li>Keyboard shortcuts for quick access</li>
-              <li>Full mobile support and responsive design</li>
-            </ul>
-          </section>
-        </div>
-      </div>
+  <nav class="toc" aria-label="محتويات الدليل">
+    <a href="#ar-quick"><i class="fa-solid fa-bolt"></i> البدء السريع</a>
+    <a href="#ar-ui"><i class="fa-solid fa-table-columns"></i> واجهة الخريطة</a>
+    <a href="#ar-draw"><i class="fa-solid fa-draw-polygon"></i> الرسم والتعديل</a>
+    <a href="#ar-coords"><i class="fa-solid fa-location-crosshairs"></i> الإحداثيات</a>
+    <a href="#ar-land"><i class="fa-solid fa-vector-square"></i> الأراضي والطبقات</a>
+    <a href="#ar-print"><i class="fa-solid fa-print"></i> الطباعة والتقارير</a>
+    <a href="#ar-io"><i class="fa-solid fa-file-import"></i> الاستيراد والتصدير</a>
+    <a href="#ar-keys"><i class="fa-regular fa-keyboard"></i> الاختصارات</a>
+    <a href="#ar-data"><i class="fa-solid fa-database"></i> البيانات والخصوصية</a>
+    <a href="#ar-faq"><i class="fa-solid fa-circle-question"></i> الأسئلة الشائعة</a>
+    <a href="#ar-about"><i class="fa-solid fa-circle-info"></i> عن التطبيق</a>
+  </nav>
 
-      <!-- English Content -->
-      <div class="content-english">
-        <div class="help-content">
-          <div class="help-section">
-            <h2><i class="fas fa-info-circle"></i> Application Overview</h2>
-            <p>The GPS Coordinate Plotter is an advanced tool for plotting geographic coordinates and calculating land areas. Designed for agricultural and surveying use, with a modern, user-friendly interface supporting both Arabic (RTL) and English.</p>
-            
-            <div class="feature-grid">
-              <div class="feature-card">
-                <h4><i class="fas fa-map-marked-alt"></i> Interactive Mapping</h4>
-                <ul>
-                  <li>High-resolution Google Maps</li>
-                  <li>Multiple map types (Road, Satellite, Hybrid, Terrain)</li>
-                  <li>Real-time coordinate display</li>
-                  <li>Automatic coordinate system conversion</li>
-                  <li>Support for UTM and Lat/Lon systems</li>
-                </ul>
-              </div>
-              
-              <div class="feature-card">
-                <h4><i class="fas fa-layer-group"></i> Multiple Polygon Management</h4>
-                <ul>
-                  <li>Draw and manage multiple polygons simultaneously</li>
-                  <li>Each polygon has a distinct color (auto-assigned on import)</li>
-                  <li>Separate calculations and details for each polygon</li>
-                  <li>Export all polygons together</li>
-                </ul>
-              </div>
-              
-              <div class="feature-card">
-                <h4><i class="fas fa-edit"></i> Advanced Polygon Editing</h4>
-                <ul>
-                  <li>Polygons are always editable (no special edit mode)</li>
-                  <li>Large draggable markers for easy editing</li>
-                  <li>Double-click edge to add a point</li>
-                  <li>Double-click a point to remove it (if more than 3 points)</li>
-                  <li>Real-time area, perimeter, and distance updates</li>
-                  <li>Visual cues (hand/grab cursor) during editing</li>
-                  <li>Tooltips and editing aids</li>
-                </ul>
-              </div>
-              
-              <div class="feature-card">
-                <h4><i class="fas fa-file-import"></i> Import & Export</h4>
-                <ul>
-                  <li>Import multiple JSON files at once</li>
-                  <li>Each imported polygon gets a unique color</li>
-                  <li>First imported polygon's details are shown automatically</li>
-                  <li>Export all polygons together or individually (JSON, CSV, KML)</li>
-                </ul>
-              </div>
-              
-              <div class="feature-card">
-                <h4><i class="fas fa-history"></i> Undo & Redo</h4>
-                <ul>
-                  <li>Undo up to 20 actions</li>
-                  <li>Redo undone actions</li>
-                  <li>Automatic saving and recovery of data</li>
-                  <li>Full edit history management</li>
-                </ul>
-              </div>
-              
-              <div class="feature-card">
-                <h4><i class="fas fa-users"></i> Visitor Counter</h4>
-                <ul>
-                  <li>Visitor counter displayed in the footer (local to each device)</li>
-                </ul>
-              </div>
-              
-              <div class="feature-card">
-                <h4><i class="fas fa-language"></i> Language Support</h4>
-                <ul>
-                  <li>Full Arabic (RTL) and English support</li>
-                  <li>Instant language toggle</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          <div class="help-section">
-            <h2><i class="fas fa-mouse"></i> How to Use the Application</h2>
-            
-            <h3><i class="fas fa-edit"></i> Entering Coordinates</h3>
-            <div class="step-list">
-              <div class="step-item">
-                <strong>Step 1:</strong> Choose coordinate system (UTM or Lat/Lon)
-              </div>
-              <div class="step-item">
-                <strong>Step 2:</strong> Navigate to the "Coordinate Input" section
-              </div>
-              <div class="step-item">
-                <strong>Step 3:</strong> Enter coordinates in the required format
-              </div>
-              <div class="step-item">
-                <strong>Step 4:</strong> Adjust drawing options (color, opacity, owner name)
-              </div>
-              <div class="step-item">
-                <strong>Step 5:</strong> Click "Draw Polygon" to view results
-              </div>
-              <div class="step-item">
-                <strong>Step 6:</strong> Repeat the process to add more polygons
-              </div>
-            </div>
-
-            <h3><i class="fas fa-draw-polygon"></i> Drawing Lines</h3>
-            <div class="step-list">
-              <div class="step-item">
-                <strong>Step 1:</strong> Right-click at the starting point
-              </div>
-              <div class="step-item">
-                <strong>Step 2:</strong> Right-click again at the ending point
-              </div>
-              <div class="step-item">
-                <strong>Step 3:</strong> Distance will appear on the line automatically
-              </div>
-            </div>
-
-            <h3><i class="fas fa-layer-group"></i> Polygon Management</h3>
-            <div class="step-list">
-              <div class="step-item">
-                <strong>View Polygon:</strong> Click "View" in the polygon list
-              </div>
-              <div class="step-item">
-                <strong>Delete Polygon:</strong> Click "Delete" to remove a specific polygon
-              </div>
-              <div class="step-item">
-                <strong>Select Polygon:</strong> Click on the polygon on the map to select it
-              </div>
-              <div class="step-item">
-                <strong>Edit Polygon:</strong> Drag the numbered points to edit the shape
-              </div>
-              <div class="step-item">
-                <strong>Add Point:</strong> Double-click on the edge of the polygon to add a point
-              </div>
-              <div class="step-item">
-                <strong>Delete Point:</strong> Double-click on a numbered point to remove it (if more than 3 points)
-              </div>
-            </div>
-            
-            <h3><i class="fas fa-file-import"></i> Import and Export Data</h3>
-            <div class="step-list">
-              <div class="step-item">
-                <strong>Export Data:</strong> Click "Export Data" to download JSON file
-              </div>
-              <div class="step-item">
-                <strong>Import Data:</strong> Click "Import Data" and select JSON files
-              </div>
-              <div class="step-item">
-                <strong>Multiple Import:</strong> Multiple files can be selected at once
-              </div>
-              <div class="step-item">
-                <strong>Distinct Colors:</strong> Each imported polygon gets a distinct color automatically
-              </div>
-              <div class="step-item">
-                <strong>Show Details:</strong> First polygon details are displayed automatically
-              </div>
-            </div>
-            
-            <h3><i class="fas fa-undo"></i> Undo and Redo</h3>
-            <div class="step-list">
-              <div class="step-item">
-                <strong>Undo:</strong> Click "Undo" to return to the previous step
-              </div>
-              <div class="step-item">
-                <strong>Redo:</strong> Click "Redo" to apply the undone action
-              </div>
-              <div class="step-item">
-                <strong>Auto Save:</strong> All changes are saved automatically
-              </div>
-              <div class="step-item">
-                <strong>Data Recovery:</strong> Data saved can be recovered when the application is reopened
-              </div>
-            </div>
-          </div>
-
-          <div class="help-section">
-            <h2><i class="fas fa-code"></i> Coordinate Format</h2>
-            
-            <h3><i class="fas fa-globe"></i> Supported Coordinate Systems</h3>
-            <p>The application supports two coordinate systems:</p>
-            
-            <div class="feature-grid">
-              <div class="feature-card">
-                <h4><i class="fas fa-grid-3"></i> UTM System</h4>
-                <ul>
-                  <li>Format: <code>Easting,Northing</code></li>
-                  <li>Example: <code>123456.78,9876543.21</code></li>
-                  <li>UTM Zone: 38N</li>
-                  <li>Suitable for agricultural surveying</li>
-                </ul>
-              </div>
-              
-              <div class="feature-card">
-                <h4><i class="fas fa-map-marker-alt"></i> Lat/Lon System</h4>
-                <ul>
-                  <li>Format: <code>Latitude,Longitude</code></li>
-                  <li>Example: <code>31.9539,35.9106</code></li>
-                  <li>WGS84 system</li>
-                  <li>Suitable for general use</li>
-                </ul>
-              </div>
-            </div>
-
-            <h3><i class="fas fa-list"></i> Supported Formats</h3>
-            <p>The application accepts coordinates in the following formats:</p>
-            
-            <div class="code-block">
-              # Single point format
-              Easting,Northing (UTM)
-              123456.78,9876543.21
-              
-              Latitude,Longitude (Lat/Lon)
-              31.9539,35.9106
-              
-              # Multiple points format (one point per line)
-              123456.78,9876543.21
-              234567.89,9876544.32
-              345678.90,9876545.43
-              
-              # Multiple points with separator *
-              123456.78,9876543.21*234567.89,9876544.32
-              345678.90,9876545.43*456789.01,9876546.54
-            </div>
-
-            <h3><i class="fas fa-exclamation-triangle"></i> Important Notes</h3>
-            <ul>
-              <li>Choose the appropriate coordinate system before entering data</li>
-              <li>Minimum 3 points required to draw a polygon</li>
-              <li>Use comma (,) to separate coordinates</li>
-              <li>Use * to separate points on the same line</li>
-              <li>Multiple lines can be entered for multiple points</li>
-              <li>Coordinates will be automatically converted for map display</li>
-              <li>Polygons can be edited after drawing by dragging numbered points</li>
-              <li>Double-click on a numbered point to add a new point</li>
-              <li>Double-click on a numbered point to remove it (if more than 3 points)</li>
-              <li>All changes are saved automatically in the browser</li>
-            </ul>
-          </div>
-
-          <div class="help-section">
-            <h2><i class="fas fa-cog"></i> Customization Options</h2>
-            
-            <h3><i class="fas fa-palette"></i> Appearance Customization</h3>
-            <ul>
-              <li><strong>Polygon Color:</strong> Choose any color from the color picker</li>
-              <li><strong>Opacity:</strong> Adjust transparency level from 10% to 100%</li>
-              <li><strong>Owner Name:</strong> Enter farmer or owner name to display on map</li>
-              <li><strong>Map Type:</strong> Choose between Road, Satellite, Hybrid, or Terrain</li>
-            </ul>
-
-            <h3><i class="fas fa-map"></i> Map Controls</h3>
-            <ul>
-              <li><strong>Zoom:</strong> Use mouse wheel or + and - buttons</li>
-              <li><strong>Pan:</strong> Drag the map with mouse to navigate</li>
-              <li><strong>Show Coordinates:</strong> Right-click anywhere on the map</li>
-              <li><strong>Change Map Type:</strong> Use radio buttons in control section</li>
-            </ul>
-
-            <h3><i class="fas fa-history"></i> Undo and Redo</h3>
-            <ul>
-              <li><strong>Undo:</strong> Use "Undo" button to undo the last action</li>
-              <li><strong>Redo:</strong> Use "Redo" button to execute the undone action</li>
-              <li><strong>Auto Save:</strong> Data is automatically saved in the browser</li>
-              <li><strong>Data Recovery:</strong> Data saved can be recovered when the application is reopened</li>
-            </ul>
-
-            <h3><i class="fas fa-globe"></i> Coordinate System Selection</h3>
-            <ul>
-              <li><strong>UTM System:</strong> Suitable for agricultural and surveying</li>
-              <li><strong>Lat/Lon System:</strong> Suitable for general use and maps</li>
-              <li><strong>Automatic Conversion:</strong> Coordinates are automatically converted for display</li>
-              <li><strong>Dual Display:</strong> Display coordinates in both systems</li>
-            </ul>
-          </div>
-
-          <div class="help-section">
-            <h2><i class="fas fa-file-export"></i> Export and Print Data</h2>
-            
-            <h3><i class="fas fa-download"></i> Export Data</h3>
-            <ul>
-              <li><strong>JSON Export:</strong> Contains all data in organized format</li>
-              <li><strong>CSV Export:</strong> Organized spreadsheet file for analysis</li>
-              <li><strong>KML Export:</strong> Google Earth map file</li>
-              <li><strong>Multiple Export:</strong> Export all polygons in one file</li>
-              <li><strong>Auto Naming:</strong> Files are automatically named with date and time</li>
-            </ul>
-
-            <h3><i class="fas fa-print"></i> Print Map</h3>
-            <ul>
-              <li>Click "Print Map" to open print dialog</li>
-              <li>Control elements will be hidden, showing only map and results</li>
-              <li>Map and data can be printed together</li>
-              <li>Supports A4 printing format</li>
-              <li>Print all drawn polygons</li>
-            </ul>
-
-            <h3><i class="fas fa-layer-group"></i> Polygon Management</h3>
-            <ul>
-              <li><strong>Polygon List:</strong> Display all drawn polygons</li>
-              <li><strong>Total Area:</strong> Calculate sum of all polygon areas</li>
-              <li><strong>Delete Polygon:</strong> Remove specific polygon from map</li>
-              <li><strong>Select Polygon:</strong> Display details of specific polygon</li>
-            </ul>
-          </div>
-
-          <div class="help-section">
-            <h2><i class="fas fa-exclamation-circle"></i> Troubleshooting</h2>
-            
-            <h3><i class="fas fa-times-circle"></i> Common Problems and Solutions</h3>
-            
-            <div class="feature-card">
-              <h4><i class="fas fa-map"></i> Map Not Loading</h4>
-              <ul>
-                <li>Check internet connection</li>
-                <li>Verify Google Maps API is working</li>
-                <li>Clear browser cache</li>
-              </ul>
-            </div>
-            
-            <div class="feature-card">
-              <h4><i class="fas fa-coordinates"></i> Coordinates Not Plotting</h4>
-              <ul>
-                <li>Check coordinate format</li>
-                <li>Ensure minimum 3 points</li>
-                <li>Verify coordinates are in correct range</li>
-              </ul>
-            </div>
-            
-            <div class="feature-card">
-              <h4><i class="fas fa-download"></i> Export Not Working</h4>
-              <ul>
-                <li>Make sure polygon is drawn first</li>
-                <li>Check browser download settings</li>
-                <li>Verify file permissions</li>
-              </ul>
-            </div>
-          </div>
-
-          <div class="help-section">
-            <h2><i class="fas fa-info"></i> Technical Information</h2>
-            
-            <h3><i class="fas fa-server"></i> Technical Requirements</h3>
-            <ul>
-              <li><strong>Browser:</strong> Chrome 60+, Firefox 55+, Safari 12+, Edge 79+</li>
-              <li><strong>Connection:</strong> Internet required for Google Maps</li>
-              <li><strong>Memory:</strong> Minimum 4GB RAM</li>
-              <li><strong>Screen:</strong> Minimum 1024x768 resolution</li>
-            </ul>
-
-            <h3><i class="fas fa-cogs"></i> Coordinate System</h3>
-            <ul>
-              <li><strong>UTM Zone:</strong> 38N (WGS84)</li>
-              <li><strong>Projection:</strong> EPSG:32638</li>
-              <li><strong>Lat/Lon System:</strong> WGS84 (EPSG:4326)</li>
-              <li><strong>Area Unit:</strong> Dunum (2500 square meters)</li>
-              <li><strong>Distance Unit:</strong> Meters</li>
-              <li><strong>Conversion:</strong> proj4.js for coordinate system conversion</li>
-            </ul>
-          </div>
-        </div>
+  <!-- ── Quick start ─────────────────────────────────────────── -->
+  <section class="section" id="ar-quick">
+    <div class="section-head">
+      <div class="sec-icon"><i class="fa-solid fa-bolt"></i></div>
+      <div>
+        <h2>البدء السريع</h2>
+        <p class="lead">خمس خطوات تفصلك عن أول أرض مرسومة وتقرير جاهز للطباعة.</p>
       </div>
     </div>
-  </main>
+    <div class="steps">
+      <div class="step"><span class="num">1</span><div><b>افتح التطبيق</b><p>افتح <code>index.html</code> في متصفح حديث (Chrome أو Edge أو Firefox أو Safari). لا يحتاج التطبيق إلى مفتاح API أو خادم؛ يكفي اتصال بالإنترنت لتحميل مكتبات الخريطة وبلاطاتها.</p></div></div>
+      <div class="step"><span class="num">2</span><div><b>ارسم أرضك على الخريطة</b><p>اختر أداة «رسم أرض» من شريط الأدوات، ثم انقر على الخريطة لإضافة الرؤوس. أنهِ الرسم بالنقر المزدوج أو بمفتاح <kbd>Enter</kbd> أو بالنقر على أول رأس لإغلاق المضلع.</p></div></div>
+      <div class="step"><span class="num">3</span><div><b>أو الصق إحداثياتك</b><p>من تبويب «الإحداثيات» في اللوحة الجانبية اختر النظام (UTM أو Lat/Lon أو DMS)، الصق نقطة في كل سطر، ثم اضغط «رسم الأرض» أو «رسم خط».</p></div></div>
+      <div class="step"><span class="num">4</span><div><b>أكمل بيانات الأرض</b><p>من لوحة التفاصيل عدّل الاسم والمالك ورمز الأرض والاستخدام وحالة الحيازة واللون والشفافية والملاحظات. المساحة تُحسب تلقائيًا بالدونم (1 دونم = 2500 م²) مع المحيط وأطوال الأضلاع.</p></div></div>
+      <div class="step"><span class="num">5</span><div><b>اطبع واحفظ نسخة احتياطية</b><p>اضغط زر «طباعة» لإنشاء تقرير مساحي احترافي (طباعة مباشرة أو PDF أو PNG)، وصدّر نسخة JSON احتياطية أو ملفات GeoJSON / KML / CSV من قائمة «تصدير».</p></div></div>
+    </div>
+    <div class="note"><i class="fa-solid fa-circle-info"></i><span><b>الحفظ التلقائي:</b> يُحفظ المشروع في متصفحك تلقائيًا بعد كل تعديل (مفتاح <code>misaaha_project_v3</code>)، ولا تُرسل أي بيانات إلى أي خادم. مع ذلك، صدّر نسخة JSON دوريًا كنسخة احتياطية.</span></div>
+  </section>
 
-  <!-- Footer -->
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-content">
-        <p class="copyright">
-          <i class="fas fa-code"></i>
-          Programmer: Omar Najh | Email: omarnajh@gmail.com
-        </p>
+  <!-- ── UI tour ─────────────────────────────────────────────── -->
+  <section class="section" id="ar-ui">
+    <div class="section-head">
+      <div class="sec-icon blue"><i class="fa-solid fa-table-columns"></i></div>
+      <div>
+        <h2>واجهة الخريطة</h2>
+        <p class="lead">كل شيء يحدث فوق الخريطة؛ اللوحات والأشرطة المنسدلة تعمل كطبقات فوق مساحة العمل.</p>
       </div>
     </div>
-  </footer>
+    <div class="grid-2">
+      <div class="mini">
+        <h4><i class="fa-solid fa-bars-staggered"></i> الشريط العلوي</h4>
+        <p>زر اللوحة الجانبية، شعار مِساحة، اسم المشروع (قابل للتعديل)، البحث الذكي، حالة الحفظ التلقائي، أزرار التراجع/الإعادة، استيراد، قائمة التصدير (GeoJSON / KML / CSV / JSON)، المساعدة، تبديل اللغة <kbd>AR</kbd>/<kbd>EN</kbd>، وزر الطباعة.</p>
+      </div>
+      <div class="mini">
+        <h4><i class="fa-solid fa-map-pin"></i> شريط الأدوات العائم</h4>
+        <p>يضم أدوات الخريطة: <b>تحديد</b> <kbd>V</kbd>، <b>رسم أرض</b> <kbd>P</kbd>، <b>رسم خط</b> <kbd>L</kbd>، <b>قياس مسافة</b> <kbd>M</kbd>، <b>علامة</b> <kbd>K</kbd>، <b>عرض الكل</b> <kbd>F</kbd>، تحديد موقعي، وملء الشاشة.</p>
+      </div>
+      <div class="mini">
+        <h4><i class="fa-solid fa-table-list"></i> اللوحة الجانبية — 3 تبويبات</h4>
+        <p><b>الأراضي:</b> بطاقات الإحصاء (العدد، إجمالي المساحة بالدونم، إجمالي المحيط)، «إضافة أرض»، تصفية، وقائمة الأراضي. <b>الإحداثيات:</b> إدخال UTM / Lat-Lon / DMS. <b>الطبقات:</b> أنواع الخريطة، عناصر العرض، العناصر المرسومة، والمسح.</p>
+      </div>
+      <div class="mini">
+        <h4><i class="fa-solid fa-pen-to-square"></i> لوحة التفاصيل</h4>
+        <p>تظهر عند تحديد أرض: بطاقة المساحة والمحيط والرؤوس، بيانات الأرض القابلة للتعديل، مركز الأرض (Lat/Lon + UTM)، جدول أطوال الأضلاع والاتجاهات، وأزرار الطباعة والتصدير والنسخ والتكرار والحذف.</p>
+      </div>
+      <div class="mini">
+        <h4><i class="fa-solid fa-ruler-combined"></i> شريط الرسم</h4>
+        <p>يظهر أعلى الخريطة أثناء الرسم ويعرض مباشرةً: عدد النقاط، المحيط أو الطول، المساحة بالدونم، وآخر ضلع — مع أزرار «حذف آخر نقطة»، «إنهاء»، و«إلغاء».</p>
+      </div>
+      <div class="mini">
+        <h4><i class="fa-solid fa-compass"></i> شريط الحالة وأزرار التكبير</h4>
+        <p>أسفل الخريطة: إحداثيات مؤشر الفأرة (UTM)، نظام الإحداثيات الحالي، مقياس الرسم، وإسناد الخريطة. وبجانبه أزرار <b>+</b> و<b>−</b> للتكبير والتصغير.</p>
+      </div>
+    </div>
+    <h3><i class="fa-solid fa-mobile-screen"></i> الشاشات الصغيرة والجوال</h3>
+    <p>على الشاشات التي لا يتجاوز عرضها 1180 بكسل تتحول اللوحة الجانبية ولوحة التفاصيل إلى أدراج منزلقة فوق الخريطة. استخدم زر اللوحة أعلى الشريط العلوي لفتح تبويبات الأراضي والإحداثيات والطبقات، وزر <b>×</b> أو النقر على الخلفية المعتمة للعودة إلى الخريطة. عند تحديد أرض على الجوال تُغلق اللوحة الجانبية تلقائيًا وتظهر لوحة التفاصيل. على الشاشات الأصغر من 760 بكسل يتقلص الشريط العلوي ويظهر حقل البحث في صف مستقل.</p>
+  </section>
 
-  <script>
-    function switchLanguage(lang) {
-      const arabicContent = document.querySelector('.content-arabic');
-      const englishContent = document.querySelector('.content-english');
-      const arabicBtn = document.querySelector('.language-btn:first-child');
-      const englishBtn = document.querySelector('.language-btn:last-child');
-      
-      if (lang === 'arabic') {
-        arabicContent.classList.remove('hide');
-        englishContent.classList.remove('show');
-        arabicBtn.classList.add('active');
-        englishBtn.classList.remove('active');
-        document.dir = 'rtl';
-        document.lang = 'ar';
-      } else {
-        arabicContent.classList.add('hide');
-        englishContent.classList.add('show');
-        arabicBtn.classList.remove('active');
-        englishBtn.classList.add('active');
-        document.dir = 'ltr';
-        document.lang = 'en';
-      }
+  <!-- ── Drawing & editing ───────────────────────────────────── -->
+  <section class="section" id="ar-draw">
+    <div class="section-head">
+      <div class="sec-icon"><i class="fa-solid fa-draw-polygon"></i></div>
+      <div>
+        <h2>الرسم وتعديل الرؤوس</h2>
+        <p class="lead">أدوات رسم مدمجة في الخريطة مع تحرير مباشر للرؤوس وتحديث فوري للمساحات والمسافات.</p>
+      </div>
+    </div>
+    <h3><i class="fa-solid fa-toolbox"></i> أدوات شريط الخريطة</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الأداة</th><th>الاستخدام</th><th>الاختصار</th></tr></thead>
+        <tbody>
+          <tr><td><i class="fa-solid fa-arrow-pointer"></i><strong>تحديد</strong></td><td>اختيار الأراضي وفتح لوحة التفاصيل، سحب الرؤوس، إدراج/حذف الرؤوس، وفتح القوائم السياقية.</td><td><kbd>V</kbd></td></tr>
+          <tr><td><i class="fa-solid fa-draw-polygon"></i><strong>رسم أرض</strong></td><td>إنشاء مضلع أرض جديد بالرسم على الخريطة؛ يتطلب 3 نقاط على الأقل.</td><td><kbd>P</kbd></td></tr>
+          <tr><td><i class="fa-solid fa-route"></i><strong>رسم خط</strong></td><td>رسم مسار مفتوح (طريق، قناة، سياج…) مع حساب الطول؛ يتطلب نقطتين على الأقل.</td><td><kbd>L</kbd></td></tr>
+          <tr><td><i class="fa-solid fa-ruler-horizontal"></i><strong>قياس مسافة</strong></td><td>قياس مسافة تراكمية على الخريطة دون إلزامك بإنشاء أرض.</td><td><kbd>M</kbd></td></tr>
+          <tr><td><i class="fa-solid fa-map-pin"></i><strong>علامة</strong></td><td>إضافة دبوس/علامة عند موقع محدد مع إمكانية تسميته لاحقًا.</td><td><kbd>K</kbd></td></tr>
+          <tr><td><i class="fa-solid fa-expand"></i><strong>عرض الكل</strong></td><td>ملاءمة العرض لإظهار جميع العناصر المرئية في المشروع.</td><td><kbd>F</kbd></td></tr>
+          <tr><td><i class="fa-solid fa-location-dot"></i><strong>موقعي</strong></td><td>الانتقال إلى موقعك الحالي (يتطلب إذن الموقع من المتصفح).</td><td>—</td></tr>
+          <tr><td><i class="fa-solid fa-maximize"></i><strong>ملء الشاشة</strong></td><td>تشغيل/إنهاء وضع ملء الشاشة لمساحة الخريطة.</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3><i class="fa-solid fa-pen-ruler"></i> أثناء الرسم</h3>
+    <ul class="ticks">
+      <li>انقر على الخريطة لإضافة كل رأس؛ يظهر خط معاينة يتبع مؤشر الفأرة مع تحديث فوري للمحيط والمساحة وآخر ضلع في شريط الرسم.</li>
+      <li><b>إنهاء الرسم:</b> انقر نقرًا مزدوجًا على آخر نقطة، أو اضغط <kbd>Enter</kbd>، أو زر «إنهاء» في شريط الرسم، أو انقر على أول رأس (للمضلع المغلق).</li>
+      <li><b>حذف آخر نقطة:</b> <kbd>Backspace</kbd> أو زر «حذف آخر نقطة» في شريط الرسم. <b>إلغاء الرسم بالكامل:</b> <kbd>Esc</kbd> أو زر «إلغاء».</li>
+      <li>عند إنهاء مضلع صالح يُنشأ باسم تلقائي «أرض N» ورمز <code>P-00N</code> ولون جديد من اللوحة، ويُحدد تلقائيًا وتُفتح لوحة تفاصيله.</li>
+      <li>لا يمكن إنشاء أرض بمساحة صفرية، والحد الأقصى 1000 رأس لكل أرض؛ وتُصدَر رسالة تنبيه واضحة عند مخالفة ذلك.</li>
+    </ul>
+
+    <h3><i class="fa-solid fa-arrows-up-down-left-right"></i> تعديل رؤوس أرض محددة</h3>
+    <div class="grid-2">
+      <div class="mini teal">
+        <h4><i class="fa-solid fa-hand-pointer"></i> سحب وإدراج وحذف</h4>
+        <ul class="ticks">
+          <li><b>سحب رأس مرقّم:</b> انقر على الأرض بأداة «تحديد» ثم اسحب أي رأس دائري؛ تتحدث المساحة والمحيط والأضلاع لحظيًا.</li>
+          <li><b>إدراج رأس:</b> انقر على علامة <b>+</b> الصغيرة في منتصف أي ضلع لإضافة رأس جديد في منتصفه تمامًا.</li>
+          <li><b>حذف رأس:</b> انقر نقرًا مزدوجًا على الرأس المطلوب (مسموح ما دام عدد الرؤوس أكثر من 3).</li>
+        </ul>
+      </div>
+      <div class="mini">
+        <h4><i class="fa-solid fa-lock"></i> قفل الشكل والرجوع عن التعديلات</h4>
+        <ul class="ticks">
+          <li><b>قفل الشكل:</b> مفتاح «قفل الشكل (منع تعديل الرؤوس)» في لوحة التفاصيل يخفي الرؤوس وعلامات الإدراج ويمنع أي تعديل هندسي حتى فتح القفل.</li>
+          <li><b>التراجع والإعادة:</b> كل عملية (رسم، تحرير رأس، تعديل بيانات، استيراد، حذف، مسح) قابلة للتراجع عبر <kbd>Ctrl+Z</kbd> و<kbd>Ctrl+Y</kbd> حتى 40 خطوة.</li>
+          <li>يمكن إخفاء الرؤوس أو الأطوال أو الأسماء مؤقتًا من تبويب «الطبقات» دون التأثير على البيانات.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3><i class="fa-solid fa-bars"></i> القوائم السياقية (النقر بزر الفأرة الأيمن)</h3>
+    <div class="table-wrap">
+      <table class="table-compact">
+        <thead><tr><th>العنصر</th><th>الإجراءات المتاحة</th></tr></thead>
+        <tbody>
+          <tr><td><i class="fa-solid fa-draw-polygon"></i><strong>أرض</strong></td><td>فتح التفاصيل • تركيز على العنصر • طباعة الأرض • تكرار • نسخ الإحداثيات • حذف</td></tr>
+          <tr><td><i class="fa-solid fa-route"></i><strong>خط / قياس</strong></td><td>إعادة تسمية • تركيز على العنصر • نسخ الإحداثيات • إخفاء / إظهار على الخريطة • حذف</td></tr>
+          <tr><td><i class="fa-solid fa-map-pin"></i><strong>علامة</strong></td><td>إعادة تسمية • تركيز على العنصر • نسخ الإحداثيات • إخفاء / إظهار على الخريطة • حذف</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>يُغلق أي نقرة خارج القائمة أو بمفتاح <kbd>Esc</kbd>. كما تدعم قائمة الأراضي في اللوحة الجانبية أزرارًا سريعة لكل أرض: إظهار/إخفاء على الخريطة، وتركيز الكاميرا، وحذفًا مباشرًا مع تأكيد.</p>
+  </section>
+
+  <!-- ── Coordinates ─────────────────────────────────────────── -->
+  <section class="section" id="ar-coords">
+    <div class="section-head">
+      <div class="sec-icon amber"><i class="fa-solid fa-location-crosshairs"></i></div>
+      <div>
+        <h2>إدخال الإحداثيات</h2>
+        <p class="lead">من تبويب «الإحداثيات» الصق النقاط لرسم أرض أو خط مباشرة على الخريطة — نقطة واحدة في كل سطر.</p>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="mini">
+        <h4><i class="fa-solid fa-globe"></i> UTM <span class="tag">Easting, Northing</span></h4>
+        <p>اختر منطقة UTM (من 1 إلى 60) ونصف الكرة (شمالي N أو جنوبي S)، ثم أدخل كل نقطة بالصيغة <code>Easting, Northing</code>.</p>
+        <span class="code-block">500123.45, 3867890.12
+500256.10, 3867990.80
+500310.00, 3867740.35</span>
+        <p>Easting بين 100,000 و1,000,000 • Northing بين 0 و10,000,000. التحويل يتم عبر إسقاط WGS84 (EPSG:326xx شمالًا / EPSG:327xx جنوبًا).</p>
+      </div>
+      <div class="mini">
+        <h4><i class="fa-solid fa-location-dot"></i> Lat / Lon</h4>
+        <p>أدخل كل نقطة بالصيغة <code>Latitude, Longitude</code> بالدرجات العشرية، ويمكن أيضًا استخدام الاتجاهات N/S و E/W.</p>
+        <span class="code-block">36.191234, 44.009876
+36.192000, 44.011200
+36.190500, 44.012500</span>
+        <p>خط العرض بين ‎−90 و90، وخط الطول بين ‎−180 و180. يمكن الفصل بفاصلة أو مسافة أو فاصلة منقوطة أو <code>/</code> أو <code>|</code>.</p>
+      </div>
+      <div class="mini">
+        <h4><i class="fa-solid fa-compass-drafting"></i> DMS <span class="tag">درجات ودقائق وثوانٍ</span></h4>
+        <p>درجات ودقائق وثوانٍ مع اتجاه N/S لخط العرض و E/W لخط الطول، بأي من الصيغ التالية:</p>
+        <span class="code-block">36°11′27.4″N 43°58′12.3″E
+N36°11′27.4″ E43°58′12.3″
+N36 11 27.4 E43 58 12.3</span>
+        <p>يمكن وضع الاتجاه قبل القيمة أو بعدها، ورموز الدرجات/الدقائق/الثواني اختيارية عند وجود الاتجاه. يجب أن تكون الدقائق والثواني أقل من 60.</p>
+      </div>
+    </div>
+
+    <h3><i class="fa-solid fa-list-check"></i> قواعد الإدخال والتحقق</h3>
+    <ul class="ticks">
+      <li><b>سطر لكل نقطة:</b> اكتب كل زوج إحداثيات في سطر مستقل. زر «تحميل نموذج» يملأ مثالًا صالحًا بالنظام المحدد، وزر «مسح» يفرغ الحقل.</li>
+      <li><b>الأرقام العربية:</b> الأرقام الهندية (٠١٢٣٤٥٦٧٨٩) مدعومة وتُحوَّل تلقائيًا إلى أرقام لاتينية.</li>
+      <li><b>تنظيف تلقائي:</b> النقاط المكررة المتتالية ونقطة الإغلاق المطابقة لأول نقطة تُحذف تلقائيًا عند الرسم.</li>
+      <li><b>الحد الأدنى:</b> «رسم الأرض» يتطلب 3 نقاط صالحة على الأقل، و«رسم خط» يتطلب نقطتين. أي سطر غير صالح يُتجاهل مع إشعار يوضح عدد الأسطر المتجاهلة.</li>
+      <li><b>بعد الرسم:</b> تنتقل الخريطة تلقائيًا إلى نطاق الأرض أو الخط، وتُفتح لوحة تفاصيل الأرض الجديدة، وتُضاف العملية إلى سجل التراجع.</li>
+    </ul>
+    <div class="tip"><i class="fa-solid fa-lightbulb"></i><span><b>نصيحة:</b> إذا كانت النقاط بصيغة UTM (مثل التقارير المساحية الجاهزة) فتأكد من مطابقة منطقة UTM ونصف الكرة أولًا؛ التطبيق يضبط المنطقة الافتراضية على 38N ويمكنك تغييرها من نفس التبويب.</span></div>
+  </section>
+
+  <!-- ── Lands, layers, search ───────────────────────────────── -->
+  <section class="section" id="ar-land">
+    <div class="section-head">
+      <div class="sec-icon"><i class="fa-solid fa-vector-square"></i></div>
+      <div>
+        <h2>إدارة الأراضي والطبقات والبحث</h2>
+        <p class="lead">بيانات كاملة لكل أرض، وتحكم كامل في ما يظهر على الخريطة، وبحث ذكي في المشروع والعالم والإحداثيات.</p>
+      </div>
+    </div>
+
+    <h3><i class="fa-solid fa-pen-to-square"></i> بيانات الأرض (لوحة التفاصيل)</h3>
+    <div class="grid-2">
+      <div class="mini">
+        <h4><i class="fa-solid fa-pen"></i> الحقول القابلة للتعديل</h4>
+        <p><b>اسم الأرض</b> • <b>المالك / المستثمر</b> • <b>رمز الأرض</b> • <b>الاستخدام</b> (زراعي، سكني، تجاري، صناعي، استثماري، حكومي، مختلط، أخرى) • <b>حالة الحيازة</b> (ملك، إيجار، قيد المراجعة، متنازع عليه، محجوز) • <b>اللون</b> • <b>شفافية التعبئة</b> • <b>ملاحظات</b> • <b>قفل الشكل</b>.</p>
+        <p>تُطبَّق التعديلات مباشرةً على الخريطة والقائمة وبطاقة الرأس، وتُسجَّل في سجل التراجع عند الانتهاء من الحقل.</p>
+      </div>
+      <div class="mini">
+        <h4><i class="fa-solid fa-chart-simple"></i> البطاقات المحسوبة تلقائيًا</h4>
+        <p><b>المساحة بالدونم</b> (1 دونم = 2500 م²) و<b>المساحة بالمتر المربع</b> • <b>المحيط</b> • <b>عدد الرؤوس</b> • <b>مركز الأرض</b> بخط العرض والطول وخطوط UTM (Easting / Northing) • <b>جدول أطوال الأضلاع</b> مع اتجاه كل ضلع بالبوصلة والدرجات.</p>
+      </div>
+    </div>
+    <h3><i class="fa-solid fa-wand-magic-sparkles"></i> إجراءات الأرض</h3>
+    <div class="table-wrap">
+      <table class="table-compact">
+        <thead><tr><th>الإجراء</th><th>الوصف</th></tr></thead>
+        <tbody>
+          <tr><td><i class="fa-solid fa-print"></i><strong>طباعة الأرض</strong></td><td>فتح نافذة الطباعة بنطاق «الأرض المحددة» فقط.</td></tr>
+          <tr><td><i class="fa-solid fa-file-export"></i><strong>تصدير</strong></td><td>تنزيل ملف GeoJSON يحتوي الأرض المحددة فقط.</td></tr>
+          <tr><td><i class="fa-solid fa-copy"></i><strong>نسخ الإحداثيات</strong></td><td>نسخ إحداثيات رؤوس الأرض إلى الحافظة بالنظام الحالي (UTM مع المنطقة المحددة، أو Lat/Lon، أو DMS) — سطر لكل رأس.</td></tr>
+          <tr><td><i class="fa-solid fa-clone"></i><strong>تكرار</strong></td><td>إنشاء نسخة جديدة من الأرض برمز ولون جديدين وبإزاحة بسيطة لتمييزها عن الأصل (<kbd>D</kbd>).</td></tr>
+          <tr><td><i class="fa-solid fa-crosshairs"></i><strong>تركيز</strong></td><td>تحريك الكاميرا لتوسيط الأرض المحددة (<kbd>Space</kbd>).</td></tr>
+          <tr><td><i class="fa-solid fa-trash-can"></i><strong>حذف الأرض</strong></td><td>حذف مع رسالة تأكيد؛ يمكن التراجع عنه بـ <kbd>Ctrl+Z</kbd> (<kbd>Delete</kbd>).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>في قائمة «أراضي المشروع» يمكنك التصفية حسب الاسم أو المالك أو الرمز، وإظهار/إخفاء أي أرض على الخريطة دون حذفها. بطاقات الإحصاء أعلى القائمة تعرض عدد الأراضي وإجمالي المساحة بالدونم وإجمالي المحيط وتتحدث فورًا مع كل تعديل.</p>
+
+    <h3><i class="fa-solid fa-layer-group"></i> الطبقات وأنواع الخريطة</h3>
+    <div class="grid-2">
+      <div class="mini">
+        <h4><i class="fa-solid fa-satellite"></i> أنواع الخريطة (بدون مفاتيح API)</h4>
+        <p><b>هجين:</b> صور جوية مع أسماء الأماكن والحدود • <b>أقمار صناعية:</b> صور جوية فقط • <b>شوارع:</b> خرائط OpenStreetMap • <b>تضاريس:</b> خرائط Esri الطبوغرافية. يتم عرض إسناد الخريطة (Attribution) أسفل الشاشة، ويُحفظ النوع المختار مع المشروع.</p>
+      </div>
+      <div class="mini">
+        <h4><i class="fa-solid fa-eye"></i> عناصر العرض والعناصر المرسومة</h4>
+        <p>تحكم في إظهار <b>أسماء الأراضي والمساحات</b>، <b>أطوال أضلاع الأرض المحددة</b>، و<b>نقاط التحكم (الرؤوس)</b>. وتعرض قائمة «العناصر المرسومة» الخطوط والعلامات مع أزرار الإظهار/الإخفاء والتركيز والحذف.</p>
+      </div>
+    </div>
+    <ul class="ticks">
+      <li><b>مسح الخطوط والعلامات:</b> يحذف العناصر المرسومة فقط مع تأكيد وإمكانية تراجع.</li>
+      <li><b>مسح جميع الأراضي:</b> يحذف الأراضي والخطوط والعلامات معًا بعد تأكيد — ويمكن التراجع عنه بـ <kbd>Ctrl+Z</kbd>.</li>
+    </ul>
+
+    <h3><i class="fa-solid fa-magnifying-glass"></i> البحث الذكي</h3>
+    <ul class="ticks">
+      <li><b>أراضي المشروع:</b> اكتب جزءًا من اسم الأرض أو المالك أو الرمز؛ تظهر النتائج المحلية فورًا أثناء الكتابة، واختيار النتيجة يحدد الأرض ويركز عليها.</li>
+      <li><b>الأماكن على الخريطة:</b> ابحث عن أي مكان أو عنوان (خدمة OpenStreetMap Nominatim)؛ اختيار النتيجة يضيف علامة بحث مؤقتة وينتقل إليها.</li>
+      <li><b>الإحداثيات:</b> الصق إحداثيات UTM أو Lat/Lon أو DMS في حقل البحث للانتقال إليها مباشرةً (تظهر نتيجة «الانتقال إلى الإحداثيات»).</li>
+      <li>اضغط <kbd>Enter</kbd> لاختيار النتيجة الأولى، أو <kbd>Esc</kbd>/زر <b>×</b> لإغلاق النتائج. تُجمع النتائج في مجموعات: من أراضي المشروع، أماكن على الخريطة، إحداثيات.</li>
+    </ul>
+  </section>
+
+  <!-- ── Print & reports ─────────────────────────────────────── -->
+  <section class="section" id="ar-print">
+    <div class="section-head">
+      <div class="sec-icon violet"><i class="fa-solid fa-print"></i></div>
+      <div>
+        <h2>الطباعة والتقارير</h2>
+        <p class="lead">محرك طباعة داخلي يرسم تقريرًا كاملًا — خريطة وملخص مساحات وجدول إحداثيات — ويعرضه كمعاينة حية قبل الطباعة أو التنزيل، مع إضافة صفحات تكملة تلقائيًا عندما لا يتّسع الجدول في صفحة واحدة.</p>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="mini">
+        <h4><i class="fa-solid fa-door-open"></i> طرق فتح نافذة الطباعة</h4>
+        <p><b>زر «طباعة» في الشريط العلوي:</b> يفتح النافذة بنطاق «جميع العناصر» افتراضيًا.</p>
+        <p><b>Ctrl + P:</b> يفتح النافذة بنطاق «الأرض المحددة» إذا كانت هناك أرض محددة، وإلا فجميع العناصر.</p>
+        <p><b>«طباعة الأرض»:</b> من لوحة التفاصيل أو من النقر بزر الفأرة الأيمن على الأرض — لطباعة الأرض المحددة فقط.</p>
+      </div>
+      <div class="mini">
+        <h4><i class="fa-solid fa-file-arrow-down"></i> ثلاثة مخارج للطباعة</h4>
+        <p><b>طباعة:</b> يفتح مربع حوار الطباعة في المتصفح بمقاس الورق المختار وبهوامش صفرية، بصفحة مستقلة لكل صفحة من التقرير.</p>
+        <p><b>PDF:</b> ملف PDF واحد بمقاس الورق المختار (عبر مكتبة jsPDF) يضم جميع الصفحات، جاهز للمشاركة والطباعة.</p>
+        <p><b>PNG:</b> صورة عالية الدقة لكل صفحة (عند تعدد الصفحات: <code>report_p1.png</code> و<code>report_p2.png</code>…)، مناسبة للعرض أو الإدراج في التقارير.</p>
+      </div>
+    </div>
+
+    <h3><i class="fa-solid fa-sliders"></i> خيارات التقرير</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الخيار</th><th>التفاصيل</th></tr></thead>
+        <tbody>
+          <tr><td><i class="fa-solid fa-layer-group"></i><strong>نطاق التقرير</strong></td><td><b>جميع العناصر</b> (كل الأراضي والخطوط والعلامات) • <b>الأرض المحددة</b> (تظهر فقط عند تحديد أرض) • <b>نطاق العرض الحالي</b> (كما تظهر الخريطة الآن: المركز ونسبة التكبير).</td></tr>
+          <tr><td><i class="fa-solid fa-file"></i><strong>حجم الورق</strong></td><td><code>A4</code> (‎297×210 مم) • <code>A3</code> (‎420×297 مم) • <code>A5</code> (‎210×148 مم).</td></tr>
+          <tr><td><i class="fa-solid fa-rotate"></i><strong>الاتجاه</strong></td><td>أفقي (Landscape) أو عمودي (Portrait).</td></tr>
+          <tr><td><i class="fa-solid fa-satellite"></i><strong>خلفية الخريطة</strong></td><td>هجين • أقمار صناعية • شوارع • تضاريس — مستقلة عن نوع الخريطة المعروض على الشاشة.</td></tr>
+          <tr><td><i class="fa-solid fa-heading"></i><strong>عنوان التقرير والعنوان الفرعي</strong></td><td>نصان اختياريان يظهران أعلى الصفحة، ويُدرج اسم المشروع وتاريخ التقرير تلقائيًا. تُحفظ التفضيلات للطباعة القادمة.</td></tr>
+          <tr><td><i class="fa-solid fa-list-check"></i><strong>خيارات المحتوى</strong></td><td><b>جدول الإحداثيات</b> • <b>ملخص المساحات</b> • <b>أطوال الأضلاع والمسافات</b> • <b>أسماء الأراضي والمساحات</b> • <b>جودة طباعة عالية (300 DPI)</b> — عند تعطيلها تُستخدم دقة 150 DPI.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3><i class="fa-solid fa-file-lines"></i> ماذا يتضمن التقرير؟</h3>
+    <ul class="ticks">
+      <li><b>ترويسة التقرير:</b> الشعار واسم المشروع والعنوان والعنوان الفرعي وتاريخ التقرير.</li>
+      <li><b>خريطة التقرير:</b> خلفية الخريطة المختارة مع تعبئة الأراضي وألوانها وحدودها والخطوط والعلامات، وأسماء الأراضي ومساحاتها (تتحرك بجوار المضلعات الصغيرة مع خطوط إرشاد كي لا تحجبها)، وأطوال الأضلاع عند وجود أرض واحدة أو أرضين، إضافةً إلى <b>سهم الشمال</b> و<b>مقياس الرسم</b> المرسومين تلقائيًا. إذا لم تتوفر بلاطات الخلفية عند التكبير المطلوب (بلاطات رمادية من Esri) ينزل المحرك تلقائيًا لمستوى تكبير أدنى لإظهار صور حقيقية، وإن انقطع الاتصال تُرسم شبكة خفيفة مع رسالة بدل الخريطة الرمادية.</li>
+      <li><b>ملخص المساحات:</b> عدد الأراضي، إجمالي المساحة بالدونم والمتر المربع والهكتار، وإجمالي المحيط.</li>
+      <li><b>جدول الإحداثيات:</b> عمود لكل أرض يحمل اسمها ومساحتها وعدد نقاطها ورؤوس الأعمدة (Easting / Northing / Lat / Lng) ثم جميع النقاط بترقيمها. يتّسع الجدول تلقائيًا (ارتفاع أكبر ثم خط أصغر ثم حتى 6 أعمدة) لعرض الأراضي في صفحة واحدة.</li>
+      <li><b>صفحات التكملة:</b> إذا لم تتّسع كل الصفوف في الصفحة الأولى تُملأ بأكبر عدد ممكن وتُنشأ صفحة (أو أكثر) بعنوان «تكملة جدول الإحداثيات — نقاط الأراضي المتبقية»، وتُكمل الأرض الطويلة عبر الأعمدة بعنوان «(تابع)» مع تكرار رؤوس الأعمدة — لا تُحذف أي نقطة. تظهر علامات «صفحة 1 من 2» في المعاينة وفي تذييل كل صفحة.</li>
+      <li><b>الجودة:</b> الدقة المنطقية 150 DPI، ومع تفعيل الجودة العالية تُضاعف مرتين لتصبح 300 DPI (مثلًا A4 أفقي: 3508×2480 بكسل).</li>
+    </ul>
+    <div class="warn"><i class="fa-solid fa-triangle-exclamation"></i><span><b>نصيحة عند الطباعة المباشرة:</b> في مربع حوار الطباعة فعّل خيار <b>«رسومات الخلفية» (Background graphics)</b> واختر الهوامش <b>«بدون» (None)</b> للحصول على الألوان والخلفية كما تظهر في المعاينة. أما تنزيل PDF أو PNG فيحفظ الصفحات كما هي دون أي إعدادات إضافية.</span></div>
+    <div class="note"><i class="fa-solid fa-circle-info"></i><span>تُحفظ تفضيلات الطباعة (الورق، الاتجاه، الخلفية، العنوان، الخيارات) مع المشروع تلقائيًا، وتُستخدم في المرات التالية. تتطلب خريطة التقرير اتصالًا بالإنترنت لتحميل بلاطات الخلفية المختارة؛ وعند تعذّر الاتصال يكتمل التقرير مع شبكة خلفية خفيفة ورسالة توضيحية.</span></div>
+  </section>
+
+  <!-- ── Import & export ─────────────────────────────────────── -->
+  <section class="section" id="ar-io">
+    <div class="section-head">
+      <div class="sec-icon rose"><i class="fa-solid fa-file-import"></i></div>
+      <div>
+        <h2>الاستيراد والتصدير</h2>
+        <p class="lead">أدخل بياناتك من أي مصدر مساحي، وأخرجها جاهزة لبرامج GIS و Google Earth و Excel والنسخ الاحتياطي.</p>
+      </div>
+    </div>
+
+    <h3><i class="fa-solid fa-cloud-arrow-up"></i> الاستيراد</h3>
+    <div class="grid-2">
+      <div class="mini">
+        <h4><i class="fa-solid fa-hand-pointer"></i> طرق الاستيراد</h4>
+        <p>اضغط زر <b>«استيراد»</b> في الشريط العلوي ثم اختر ملفًا أو أكثر (أو انقر على منطقة الإسقاط داخل النافذة).</p>
+        <p>أو <b>اسحب الملفات وأفلتها</b> فوق التطبيق مباشرةً؛ تظهر طبقة «أفلت الملفات لاستيرادها» ثم تُفتح نافذة الاستيراد. يمكنك إضافة ملفات متعددة إلى النافذة قبل بدء الاستيراد.</p>
+      </div>
+      <div class="mini">
+        <h4><i class="fa-solid fa-code-branch"></i> طريقتا الدمج</h4>
+        <p><b>دمج مع المشروع الحالي:</b> تضيف العناصر المستوردة إلى الموجود دون حذف أي شيء.</p>
+        <p><b>استبدال المشروع الحالي:</b> تحذف الأراضي والخطوط والعلامات الحالية أولًا ثم تستبدلها بالمستوردة. كلتا الطريقتين قابلتان للتراجع بـ <kbd>Ctrl+Z</kbd>.</p>
+        <p>الحد الأقصى لحجم الملف الواحد: <b>8 ميجابايت</b>.</p>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الصيغة</th><th>ما يدعمه التطبيق</th></tr></thead>
+        <tbody>
+          <tr><td><i class="fa-solid fa-file-code"></i><strong>JSON</strong></td><td>نسخة احتياطية كاملة من مِساحة (تشمل الإعدادات وتفضيلات الطباعة)، أو ملف JSON قديم بصيغة <code>polygons</code> / <code>farmers</code> يحتوي <code>farmerName</code> و<code>coordinates</code> بصيغة UTM (<code>easting/northing</code>) أو (<code>lat/lng</code>) — يُحوَّل تلقائيًا.</td></tr>
+          <tr><td><i class="fa-solid fa-file-code"></i><strong>GeoJSON</strong></td><td><code>FeatureCollection</code> أو <code>Feature</code> أو هندسة مباشرة: Polygon و MultiPolygon و LineString و MultiLineString و Point و MultiPoint و GeometryCollection بإحداثيات WGS84 (خط الطول، خط العرض).</td></tr>
+          <tr><td><i class="fa-solid fa-earth-asia"></i><strong>KML</strong></td><td>علامات Placemark من نوع Polygon و LineString و Point (ملفات Google Earth)، مع الاسم والوصف والألوان.</td></tr>
+          <tr><td><i class="fa-solid fa-table"></i><strong>CSV</strong></td><td>جدول بنقطة في كل سطر مع رؤوس أعمدة إنجليزية أو عربية: <code>lat/latitude</code> و<code>lng/lon/longitude</code> أو <code>easting/x</code> و<code>northing/y</code>، إضافةً إلى <code>type/kind</code> و<code>id/group</code> و<code>name</code> و<code>owner/farmer</code> و<code>code</code> و<code>color</code> و<code>land_use</code> و<code>status</code> و<code>notes</code>. تُجمع الصفوف ذات المعرف أو (النوع/الاسم/الرمز/المالك) نفسه في عنصر واحد؛ الأنواع المدعومة: parcel/polygon و line و measure و pin/point.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="ticks">
+      <li>يُكتشف نوع الملف تلقائيًا من الامتداد والمحتوى (‎.json / .geojson / .kml / .csv أو .txt).</li>
+      <li>عند وجود خطأ في ملف يظهر إشعار بالسبب (ملف غير صالح، لا توجد عناصر قابلة للاستيراد، الحجم أكبر من الحد…) وتُستكمل بقية الملفات الصالحة.</li>
+      <li>يُضاف لكل أرض/خط/علامة مستورد رمز ولون مميز إن لم يكن محددًا في الملف، وتُعرض خلاصة بعدد العناصر المستوردة.</li>
+    </ul>
+
+    <h3><i class="fa-solid fa-file-export"></i> التصدير</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الصيغة</th><th>المحتوى والاستخدام</th></tr></thead>
+        <tbody>
+          <tr><td><i class="fa-solid fa-map"></i><strong>GeoJSON</strong></td><td>جميع العناصر: الأراضي (Polygon) والخطوط والقياسات (LineString) والعلامات (Point) بإحداثيات WGS84، مع خصائص كل عنصر (الاسم، المالك، الرمز، الاستخدام، الحالة، المساحة بالدونم والمتر المربع، المحيط/الطول، اللون، الملاحظات). مناسب لبرامج GIS. زر «تصدير» في لوحة التفاصيل يصدّر الأرض المحددة فقط.</td></tr>
+          <tr><td><i class="fa-solid fa-earth-americas"></i><strong>KML</strong></td><td>جميع العناصر بأنماط وألوان وبيانات وصفية لفتحها في Google Earth وبرامج المساحة.</td></tr>
+          <tr><td><i class="fa-solid fa-table"></i><strong>CSV</strong></td><td>جدول نقطة-بنقطة بترميز UTF-8 مع BOM ليفتح مباشرة في Excel. الأعمدة: <code>id, type, name, owner, code, land_use, status, point, lat, lng, easting, northing, area_m2, area_dunum, perimeter_m, length_m, notes, color</code>.</td></tr>
+          <tr><td><i class="fa-solid fa-floppy-disk"></i><strong>JSON (نسخة احتياطية)</strong></td><td>ملف كامل لإعادة الاستيراد لاحقًا: اسم المشروع، الأراضي، الخطوط، العلامات، الإعدادات، تفضيلات الطباعة وموقع الخريطة.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>تحمل الملفات المصدَّرة أسماءً واضحة بالصيغة <code>misaaha_&lt;اسم المشروع&gt;_&lt;النوع&gt;_&lt;التاريخ والوقت&gt;</code>. تُحفظ إعدادات التصدير مع المشروع، ويظهر إشعار باسم الملف بعد كل عملية ناجحة.</p>
+  </section>
+
+  <!-- ── Shortcuts ───────────────────────────────────────────── -->
+  <section class="section" id="ar-keys">
+    <div class="section-head">
+      <div class="sec-icon blue"><i class="fa-regular fa-keyboard"></i></div>
+      <div>
+        <h2>اختصارات لوحة المفاتيح والفأرة</h2>
+        <p class="lead">وصول أسرع لكل الأدوات دون مغادرة الخريطة. لا تعمل الاختصارات أثناء الكتابة داخل الحقول.</p>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div>
+        <h3><i class="fa-solid fa-keyboard"></i> لوحة المفاتيح</h3>
+        <div class="table-wrap">
+          <table class="table-compact" style="min-width:0">
+            <thead><tr><th>المفتاح</th><th>الإجراء</th></tr></thead>
+            <tbody>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td><td>تراجع عن آخر عملية</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>Y</kbd> أو <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></td><td>إعادة العملية الملغاة</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>P</kbd></td><td>فتح نافذة الطباعة (بالأرض المحددة إن وُجدت)</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>حفظ فوري للمشروع على الجهاز</td></tr>
+              <tr><td><kbd>V</kbd></td><td>أداة التحديد</td></tr>
+              <tr><td><kbd>P</kbd></td><td>أداة رسم أرض</td></tr>
+              <tr><td><kbd>L</kbd></td><td>أداة رسم خط</td></tr>
+              <tr><td><kbd>M</kbd></td><td>أداة قياس مسافة</td></tr>
+              <tr><td><kbd>K</kbd></td><td>أداة إضافة علامة</td></tr>
+              <tr><td><kbd>F</kbd></td><td>عرض جميع العناصر</td></tr>
+              <tr><td><kbd>D</kbd></td><td>تكرار الأرض المحددة</td></tr>
+              <tr><td><kbd>Enter</kbd></td><td>إنهاء الرسم الحالي (أثناء الرسم)</td></tr>
+              <tr><td><kbd>Space</kbd></td><td>تركيز الكاميرا على الأرض المحددة</td></tr>
+              <tr><td><kbd>Backspace</kbd></td><td>حذف آخر نقطة أثناء الرسم</td></tr>
+              <tr><td><kbd>Delete</kbd></td><td>حذف الأرض المحددة (بعد تأكيد)</td></tr>
+              <tr><td><kbd>Esc</kbd></td><td>إغلاق القائمة/النافذة، إلغاء الرسم، إلغاء التحديد، أو إغلاق الدرج</td></tr>
+              <tr><td><kbd>+</kbd> / <kbd>=</kbd> و <kbd>−</kbd> / <kbd>_</kbd></td><td>تكبير / تصغير الخريطة</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <h3><i class="fa-solid fa-computer-mouse"></i> الفأرة واللمس</h3>
+        <div class="table-wrap">
+          <table class="table-compact" style="min-width:0">
+            <thead><tr><th>الإجراء</th><th>النتيجة</th></tr></thead>
+            <tbody>
+              <tr><td><i class="fa-solid fa-arrow-pointer"></i> نقرة يسرى</td><td>إضافة رأس أثناء الرسم / تحديد عنصر</td></tr>
+              <tr><td><i class="fa-solid fa-arrow-pointer"></i> نقرة مزدوجة على الخريطة</td><td>إنهاء الرسم عند آخر نقطة</td></tr>
+              <tr><td><i class="fa-solid fa-arrow-pointer"></i> نقرة على أول رأس أثناء الرسم</td><td>إغلاق المضلع وإنهاء الرسم</td></tr>
+              <tr><td><i class="fa-solid fa-circle-plus"></i> نقرة على علامة + بين رأسين</td><td>إدراج رأس جديد في منتصف الضلع</td></tr>
+              <tr><td><i class="fa-solid fa-arrow-pointer"></i> نقرة مزدوجة على رأس</td><td>حذف الرأس (إن بقي 3 رؤوس على الأقل)</td></tr>
+              <tr><td><i class="fa-solid fa-hand"></i> سحب رأس مرقّم</td><td>تحريك الرأس وتحديث القياسات فورًا</td></tr>
+              <tr><td><i class="fa-solid fa-hand"></i> سحب الخريطة</td><td>تحريك العرض</td></tr>
+              <tr><td><i class="fa-solid fa-computer-mouse"></i> عجلة الفأرة</td><td>تكبير / تصغير عند المؤشر</td></tr>
+              <tr><td><i class="fa-solid fa-computer-mouse"></i> نقرة يمنى على عنصر</td><td>فتح القائمة السياقية</td></tr>
+              <tr><td><i class="fa-solid fa-file-arrow-down"></i> سحب ملفات وإفلاتها</td><td>فتح نافذة الاستيراد مباشرةً</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tip"><i class="fa-solid fa-lightbulb"></i><span><b>ملاحظة:</b> داخل الحقول النصية يعمل <kbd>Ctrl+Z</kbd> كتراجع نصي طبيعي. بعد الخروج من الحقل يصبح <kbd>Ctrl+Z</kbd> تراجعًا عن العملية كاملةً (مثل تعديل الاسم أو اللون).</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Data & privacy ──────────────────────────────────────── -->
+  <section class="section" id="ar-data">
+    <div class="section-head">
+      <div class="sec-icon"><i class="fa-solid fa-database"></i></div>
+      <div>
+        <h2>البيانات والخصوصية</h2>
+        <p class="lead">كل شيء يُحفظ محليًا في متصفحك؛ لا خوادم ولا حسابات ولا مفاتيح.</p>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="mini">
+        <h4><i class="fa-solid fa-floppy-disk"></i> الحفظ التلقائي</h4>
+        <p>يُحفظ المشروع تلقائيًا بعد كل تعديل في مساحة التخزين المحلية <code>misaaha_project_v3</code>: الأراضي، الخطوط، العلامات، اسم المشروع، الإعدادات (نظام الإحداثيات، منطقة UTM، اللغة، نوع الخريطة، عناصر العرض)، تفضيلات الطباعة، وموقع الخريطة وآخر تكبير. يشير مؤشر «محفوظ» أعلى الشاشة إلى نجاح الحفظ.</p>
+      </div>
+      <div class="mini">
+        <h4><i class="fa-solid fa-clock-rotate-left"></i> سجل التراجع</h4>
+        <p>يحتفظ التطبيق بآخر <b>40 عملية</b> في الجلسة الحالية (<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>). السجل لا يُحفظ بعد إغلاق الصفحة، لكن النتيجة النهائية محفوظة تلقائيًا. أزرار التراجع والإعادة معطّلة عندما لا يوجد ما يمكن التراجع عنه.</p>
+      </div>
+      <div class="mini">
+        <h4><i class="fa-solid fa-shield-halved"></i> الخصوصية</h4>
+        <p>لا يُرسل التطبيق بيانات أراضيك إلى أي خادم. يستخدم الإنترنت فقط لتحميل مكتبات الخريطة والخطوط والأيقونات من شبكات CDN، وبلاطات الخرائط من Esri وOpenStreetMap، ونتائج البحث الجغرافي من Nominatim. عداد الزيارات محلي لكل جهاز (<code>gpsland_visitor_count</code>).</p>
+      </div>
+    </div>
+    <ul class="ticks">
+      <li><b>الحدود:</b> 1000 رأس لكل أرض، 8 ميجابايت لكل ملف استيراد، 40 خطوة تراجع.</li>
+      <li><b>النسخ الاحتياطي:</b> مسح بيانات المتصفح أو استخدام متصفح/جهاز آخر يعني بدء مشروع فارغ؛ لذلك صدّر نسخة JSON دوريًا واستوردها في أي جهاز لاستعادة المشروع كاملًا.</li>
+      <li><b>الاتصال بالإنترنت:</b> مطلوب لتحميل مكتبات العرض (Leaflet، proj4، jsPDF، Font Awesome، خط Cairo) وبلاطات الخرائط والبحث الجغرافي. يمكن فتح التطبيق مباشرة من القرص (<code>file://</code>) أو عبر أي خادم ويب محلي.</li>
+      <li><b>اللغة والمظهر:</b> اللغة المختارة (عربي RTL / English LTR) ونوع الخريطة يُحفظان مع المشروع، وتبقى تفضيلات الطباعة كما ضبطتها.</li>
+    </ul>
+  </section>
+
+  <!-- ── FAQ ─────────────────────────────────────────────────── -->
+  <section class="section" id="ar-faq">
+    <div class="section-head">
+      <div class="sec-icon amber"><i class="fa-solid fa-circle-question"></i></div>
+      <div>
+        <h2>الأسئلة الشائعة واستكشاف الأخطاء</h2>
+        <p class="lead">أكثر المشكلات شيوعًا وحلولها السريعة.</p>
+      </div>
+    </div>
+    <div class="faq">
+      <details open>
+        <summary>الخريطة تظهر رمادية بدون صور أو لا تتحمّل البلاطات</summary>
+        <p>عند التكبير العالي في المناطق الصحراوية تعيد خدمة Esri بلاطات رمادية «Map data not yet available»؛ يتعرف التطبيق عليها تلقائيًا ويعرض بلاطات حقيقية من تكبير أقل. إذا بقيت الخريطة رمادية فغالبًا الاتصال محجوب: تحقق من الاتصال بالإنترنت ومن عدم حجب النطاقات التالية بواسطة جدار ناري أو مانع إعلانات: <code>cdn.jsdelivr.net</code> و<code>cdnjs.cloudflare.com</code> و<code>fonts.googleapis.com</code> و<code>server.arcgisonline.com</code> و<code>tile.openstreetmap.org</code>. جرّب تبديل نوع الخريطة من تبويب «الطبقات» (مثلًا من هجين إلى أقمار صناعية) ثم أعد تحميل الصفحة.</p>
+      </details>
+      <details>
+        <summary>ظهرت صفحة ثانية أو أكثر للتقرير، أو جدول الإحداثيات طويل</summary>
+        <p>هذا سلوك مقصود كي لا تُحذف أي نقطة: يوسّع التطبيق الجدول ويصغّر الخط تلقائيًا أولًا، ثم يضيف صفحات تكملة. لتقليل عدد الصفحات يمكنك اختيار نطاق «الأرض المحددة»، أو تغيير حجم الورق إلى <code>A3</code>، أو التبديل إلى الاتجاه الأفقي.</p>
+      </details>
+      <details>
+        <summary>الطباعة تخرج بدون ألوان التعبئة أو بخلفية بيضاء</summary>
+        <p>في مربع حوار الطباعة الخاص بالمتصفح فعّل خيار «رسومات الخلفية (Background graphics)» واختر الهوامش «بدون (None)». أو استخدم زرّي <b>PDF</b> أو <b>PNG</b> داخل نافذة الطباعة؛ فهما يحفظان الصفحة كما تظهر في المعاينة تمامًا.</p>
+      </details>
+      <details>
+        <summary>زر PDF لا يعمل أو تظهر رسالة «مكتبة PDF غير متاحة»</summary>
+        <p>تُحمَّل مكتبة jsPDF من الإنترنت عند طلب التصدير. تأكد من الاتصال بالإنترنت وعدم حجب <code>cdnjs.cloudflare.com</code>، ثم أعد المحاولة. يمكنك دائمًا استخدام الطباعة المباشرة إلى «حفظ كـ PDF» من مربع حوار المتصفح.</p>
+      </details>
+      <details>
+        <summary>أدخلت إحداثيات UTM ولم تظهر النقاط</summary>
+        <p>تأكد من: اختيار منطقة UTM الصحيحة (1–60) ونصف الكرة (شمالي/جنوبي)، أن قيمة Easting بين 100,000 و1,000,000، وأن Northing بين 0 و10,000,000، وأن كل نقطة في سطر مستقل بصيغة <code>Easting, Northing</code>. يظهر إشعار بعدد الأسطر غير الصالحة إن وُجدت. جرّب زر «تحميل نموذج» للتأكد من الصيغة المقبولة.</p>
+      </details>
+      <details>
+        <summary>Ctrl+Z لا يتراجع عن آخر تعديل</summary>
+        <p>إذا كان مؤشر الكتابة داخل حقل نصي فإن <kbd>Ctrl+Z</kbd> يتراجع عن الكتابة داخل الحقل فقط (وهذا سلوك المتصفح). انقر على الخريطة لإخراج التركيز ثم استخدم <kbd>Ctrl+Z</kbd> أو زر التراجع في الشريط العلوي. أثناء الرسم يحذف <kbd>Backspace</kbd> أو <kbd>Ctrl+Z</kbd> آخر نقطة، و<kbd>Esc</kbd> يلغي الرسم.</p>
+      </details>
+      <details>
+        <summary>كيف أطبع أرضًا واحدة فقط دون بقية المشروع؟</summary>
+        <p>حدّد الأرض المطلوبة، ثم اضغط «طباعة الأرض» في لوحة التفاصيل (أو من قائمة النقر بالزر الأيمن)، أو اضغط <kbd>Ctrl+P</kbd> بعد تحديدها، أو افتح نافذة الطباعة واختر «الأرض المحددة» من نطاق التقرير.</p>
+      </details>
+      <details>
+        <summary>لماذا لا تظهر الرؤوس أو تتعذر إضافة رأس عند تحديد الأرض؟</summary>
+        <p>قد يكون «قفل الشكل» مفعّلًا من لوحة التفاصيل؛ افتح المفتاح لعودة الرؤوس وعلامات الإدراج. تأكد أيضًا من أن أداة «تحديد» نشطة (وليس أداة رسم) ومن أن خيار «نقاط التحكم (الرؤوس)» مفعّل في تبويب «الطبقات».</p>
+      </details>
+      <details>
+        <summary>هل يختفي المشروع إذا أغلقت المتصفح أو مسحت بياناتي؟</summary>
+        <p>المشروع يبقى محفوظًا بعد إغلاق المتصفح وإعادة تشغيل الجهاز طالما لم تُمسح بيانات الموقع. مسح بيانات المتصفح أو التخزين المحلي يحذف المشروع نهائيًا؛ لذا احتفظ دائمًا بنسخة JSON احتياطية عبر «تصدير ← نسخة احتياطية (JSON)» واستوردها لاحقًا عند الحاجة.</p>
+      </details>
+      <details>
+        <summary>الخريطة أو الأزرار لا تستجيب على الجوال</summary>
+        <p>على الشاشات الصغيرة تُفتح اللوحة الجانبية ولوحة التفاصيل كأدراج؛ أغلق الدرج بزر <b>×</b> أو بالنقر على الخريطة. عند تحديد أرض تُغلق اللوحة الجانبية وتظهر لوحة التفاصيل تلقائيًا. جرّب تدوير الشاشة أفقيًا أو تكبيرها، وتأكد من استخدام متصفح حديث.</p>
+      </details>
+      <details>
+        <summary>كيف أنقل المشروع إلى جهاز آخر أو أشاركه مع فريق العمل؟</summary>
+        <p>صدّر «نسخة احتياطية (JSON)» ثم استوردها في الجهاز الآخر عبر «استيراد»؛ تستعيد النسخة الأراضي والخطوط والعلامات والإعدادات وتفضيلات الطباعة. وللمشاركة مع برامج GIS استخدم GeoJSON أو KML، ولملفات Excel استخدم CSV.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- ── About ───────────────────────────────────────────────── -->
+  <section class="section" id="ar-about">
+    <div class="section-head">
+      <div class="sec-icon"><i class="fa-solid fa-circle-info"></i></div>
+      <div>
+        <h2>عن التطبيق والاعتمادات</h2>
+        <p class="lead">مِساحة v3.0.0 — استوديو أراضٍ وإحداثيات يعمل بالكامل في المتصفح.</p>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="mini">
+        <h4><i class="fa-solid fa-wand-magic-sparkles"></i> ماذا تغيّر في الإصدار 3.0؟</h4>
+        <p>واجهة خريطة كاملة تملأ الشاشة مع لوحات عمل عائمة، محرك رسم وتعديل رؤوس متقدم، حفظ تلقائي شامل، بحث ذكي (أراضي + أماكن + إحداثيات)، استيراد وتصدير موسّع (GeoJSON / KML / CSV / JSON مع دعم الملفات القديمة)، محرك طباعة احترافي بدقة تصل إلى 300 DPI مع PDF وPNG، دعم كامل للعربية والإنجليزية، وأداء وموثوقية أعلى بدون أي مفتاح API.</p>
+      </div>
+      <div class="mini">
+        <h4><i class="fa-solid fa-calculator"></i> الحسابات الجيوديسية</h4>
+        <p>تُحسب المساحات على سطح كروي نصف قطره 6,378,137 م، والمسافات بطريقة هافرساين، والتحويل من UTM إلى WGS85 (EPSG:326xx / 327xx) عبر proj4. وحدة المساحة: <b>1 دونم = 2500 م²</b>. المحيط يُحسب بإغلاق حلقة الأرض، والخطوط كمسارات مفتوحة.</p>
+      </div>
+    </div>
+    <div class="pill-row">
+      <span class="pill"><i class="fa-solid fa-map"></i> Leaflet 1.9.4</span>
+      <span class="pill"><i class="fa-solid fa-satellite"></i> Esri World Imagery / Topo</span>
+      <span class="pill"><i class="fa-solid fa-road"></i> OpenStreetMap</span>
+      <span class="pill"><i class="fa-solid fa-globe"></i> proj4 2.12.1</span>
+      <span class="pill"><i class="fa-solid fa-file-pdf"></i> jsPDF 2.5.1</span>
+      <span class="pill"><i class="fa-solid fa-icons"></i> Font Awesome 6.5.2</span>
+      <span class="pill"><i class="fa-solid fa-font"></i> خط Cairo</span>
+      <span class="pill"><i class="fa-solid fa-magnifying-glass"></i> Nominatim</span>
+    </div>
+    <div class="credit">
+      <span class="avatar" aria-hidden="true">ع</span>
+      <div>
+        <b>المبرمج: عمر ناجح — Omar Najh</b>
+        <span>للدعم والاستفسارات: <a href="mailto:omarnajh@gmail.com">omarnajh@gmail.com</a> • مِساحة v3.0.0</span>
+      </div>
+    </div>
+    <p style="margin-top:12px; font-size:12px; color:var(--slate-500)">هذا التطبيق من تطوير عمر ناجح. جميع الحقوق محفوظة © 2026. يعمل دون مفتاح API اعتمادًا على خدمات خرائط مفتوحة ومكتبات مفتوحة المصدر عبر شبكات CDN.</p>
+  </section>
+
+</main>
+
+<!-- ══════════════════════════ ENGLISH ══════════════════════════ -->
+<main class="wrap" data-lang="en" hidden>
+
+  <section class="hero">
+    <span class="hero-badge"><i class="fa-solid fa-book-open"></i> Complete user guide • Version 3.0.0</span>
+    <h1>Everything you need to draw, manage and print your lands <em>in one place</em></h1>
+    <p>Misaaha is a browser-based land &amp; GIS studio: draw boundaries directly on the map, paste UTM / Lat-Lon / DMS coordinates, manage parcels, lines and pins, then print a professional survey report as PDF, PNG or through your printer — with no API key.</p>
+    <div class="hero-chips">
+      <span><i class="fa-solid fa-key"></i> No API key</span>
+      <span><i class="fa-solid fa-bolt"></i> Runs in the browser</span>
+      <span><i class="fa-solid fa-print"></i> Print up to 300 DPI</span>
+      <span><i class="fa-solid fa-language"></i> Arabic / English</span>
+      <span><i class="fa-solid fa-shield-halved"></i> Your data stays on your device</span>
+    </div>
+    <div class="hero-cta">
+      <a class="btn btn-light" href="index.html"><i class="fa-solid fa-map-location-dot"></i> Open the app now</a>
+      <a class="btn btn-ghost-light" href="#en-quick"><i class="fa-solid fa-bolt"></i> Quick start</a>
+    </div>
+  </section>
+
+  <nav class="toc" aria-label="Guide contents">
+    <a href="#en-quick"><i class="fa-solid fa-bolt"></i> Quick start</a>
+    <a href="#en-ui"><i class="fa-solid fa-table-columns"></i> Map workspace</a>
+    <a href="#en-draw"><i class="fa-solid fa-draw-polygon"></i> Drawing &amp; editing</a>
+    <a href="#en-coords"><i class="fa-solid fa-location-crosshairs"></i> Coordinates</a>
+    <a href="#en-land"><i class="fa-solid fa-vector-square"></i> Lands &amp; layers</a>
+    <a href="#en-print"><i class="fa-solid fa-print"></i> Printing &amp; reports</a>
+    <a href="#en-io"><i class="fa-solid fa-file-import"></i> Import &amp; export</a>
+    <a href="#en-keys"><i class="fa-regular fa-keyboard"></i> Shortcuts</a>
+    <a href="#en-data"><i class="fa-solid fa-database"></i> Data &amp; privacy</a>
+    <a href="#en-faq"><i class="fa-solid fa-circle-question"></i> FAQ</a>
+    <a href="#en-about"><i class="fa-solid fa-circle-info"></i> About</a>
+  </nav>
+
+  <!-- ── Quick start ─────────────────────────────────────────── -->
+  <section class="section" id="en-quick">
+    <div class="section-head">
+      <div class="sec-icon"><i class="fa-solid fa-bolt"></i></div>
+      <div>
+        <h2>Quick start</h2>
+        <p class="lead">Five steps take you from a blank map to your first plotted land and a print-ready report.</p>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step"><span class="num">1</span><div><b>Open the app</b><p>Open <code>index.html</code> in a modern browser (Chrome, Edge, Firefox or Safari). No API key or server is required; an internet connection is only needed for the map libraries, tiles, fonts and icons.</p></div></div>
+      <div class="step"><span class="num">2</span><div><b>Draw your land on the map</b><p>Pick the “Draw land” tool from the floating rail and click the map to place vertices. Finish by double-clicking, pressing <kbd>Enter</kbd>, or clicking the first vertex to close the polygon.</p></div></div>
+      <div class="step"><span class="num">3</span><div><b>Or paste coordinates</b><p>Open the “Coordinates” tab in the workspace panel, choose the system (UTM, Lat/Lon or DMS), paste one point per line, then press “Plot land” or “Plot line”.</p></div></div>
+      <div class="step"><span class="num">4</span><div><b>Complete the land details</b><p>In the details panel edit the name, owner, code, land use, tenure status, colour, opacity and notes. Area is computed instantly in dunums (1 dunum = 2,500 m²) with perimeter and edge lengths.</p></div></div>
+      <div class="step"><span class="num">5</span><div><b>Print and back up</b><p>Use “Print” to compose a full survey report (print, PDF or PNG), and export a JSON backup or GeoJSON / KML / CSV files from the Export menu.</p></div></div>
+    </div>
+    <div class="note"><i class="fa-solid fa-circle-info"></i><span><b>Autosave:</b> your project is saved automatically in your browser after every change (storage key <code>misaaha_project_v3</code>). Nothing is uploaded to any server — still, export a JSON backup from time to time.</span></div>
+  </section>
+
+  <!-- ── UI tour ─────────────────────────────────────────────── -->
+  <section class="section" id="en-ui">
+    <div class="section-head">
+      <div class="sec-icon blue"><i class="fa-solid fa-table-columns"></i></div>
+      <div>
+        <h2>The map workspace</h2>
+        <p class="lead">Everything happens over the map; panels and bars float as layers above the full-screen canvas.</p>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="mini">
+        <h4><i class="fa-solid fa-bars-staggered"></i> Top bar</h4>
+        <p>Sidebar toggle, Misaaha brand, editable project name, smart search, autosave status, undo/redo, Import, Export menu (GeoJSON / KML / CSV / JSON), Help, language toggle <kbd>AR</kbd>/<kbd>EN</kbd>, and the Print button.</p>
+      </div>
+      <div class="mini">
+        <h4><i class="fa-solid fa-map-pin"></i> Floating tool rail</h4>
+        <p><b>Select</b> <kbd>V</kbd>, <b>Draw land</b> <kbd>P</kbd>, <b>Draw line</b> <kbd>L</kbd>, <b>Measure distance</b> <kbd>M</kbd>, <b>Pin</b> <kbd>K</kbd>, <b>Fit all</b> <kbd>F</kbd>, locate me, and fullscreen.</p>
+      </div>
+      <div class="mini">
+        <h4><i class="fa-solid fa-table-list"></i> Sidebar — 3 tabs</h4>
+        <p><b>Lands:</b> stat cards (count, total area in dunums, total perimeter), “Add land”, filter box and the land list. <b>Coordinates:</b> UTM / Lat-Lon / DMS input. <b>Layers:</b> basemaps, display overlays, drawn elements and clear actions.</p>
+      </div>
+      <div class="mini">
+        <h4><i class="fa-solid fa-pen-to-square"></i> Details panel</h4>
+        <p>Appears when a land is selected: area, perimeter and vertex cards, editable land data, centroid (Lat/Lon + UTM), edge lengths with compass bearings, and actions for print, export, copy, duplicate and delete.</p>
+      </div>
+      <div class="mini">
+        <h4><i class="fa-solid fa-ruler-combined"></i> Drawing banner</h4>
+        <p>Shown on top of the map while drawing: live point count, perimeter or length, area in dunums and the last edge — with “Remove last point”, “Finish” and “Cancel”.</p>
+      </div>
+      <div class="mini">
+        <h4><i class="fa-solid fa-compass"></i> Status dock &amp; zoom buttons</h4>
+        <p>Bottom of the map: cursor UTM coordinates, active coordinate system, scale bar and map attribution. The <b>+</b> / <b>−</b> buttons sit above it for zooming.</p>
+      </div>
+    </div>
+    <h3><i class="fa-solid fa-mobile-screen"></i> Tablets and phones</h3>
+    <p>At widths up to 1180 px the sidebar and details panel become overlay drawers. Use the panel button in the top bar to open the Lands, Coordinates and Layers tabs, and <b>×</b> (or tapping the dimmed backdrop) to return to the map. Selecting a land on mobile automatically closes the sidebar and opens the details drawer. Below 760 px the top bar compacts and the search field moves to its own row.</p>
+  </section>
+
+  <!-- ── Drawing & editing ───────────────────────────────────── -->
+  <section class="section" id="en-draw">
+    <div class="section-head">
+      <div class="sec-icon"><i class="fa-solid fa-draw-polygon"></i></div>
+      <div>
+        <h2>Drawing &amp; vertex editing</h2>
+        <p class="lead">A built-in drawing engine with direct vertex editing and live area and distance updates.</p>
+      </div>
+    </div>
+    <h3><i class="fa-solid fa-toolbox"></i> Map tools</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tool</th><th>What it does</th><th>Key</th></tr></thead>
+        <tbody>
+          <tr><td><i class="fa-solid fa-arrow-pointer"></i><strong>Select</strong></td><td>Select lands and open details, drag vertices, insert/delete vertices and open context menus.</td><td><kbd>V</kbd></td></tr>
+          <tr><td><i class="fa-solid fa-draw-polygon"></i><strong>Draw land</strong></td><td>Create a new land polygon by clicking the map; requires at least 3 points.</td><td><kbd>P</kbd></td></tr>
+          <tr><td><i class="fa-solid fa-route"></i><strong>Draw line</strong></td><td>Draw an open path (road, canal, fence…) with live length; requires at least 2 points.</td><td><kbd>L</kbd></td></tr>
+          <tr><td><i class="fa-solid fa-ruler-horizontal"></i><strong>Measure distance</strong></td><td>Measure a cumulative distance on the map without creating a land.</td><td><kbd>M</kbd></td></tr>
+          <tr><td><i class="fa-solid fa-map-pin"></i><strong>Pin</strong></td><td>Drop a marker at a location; rename it any time.</td><td><kbd>K</kbd></td></tr>
+          <tr><td><i class="fa-solid fa-expand"></i><strong>Fit all</strong></td><td>Zoom to fit every visible element in the project.</td><td><kbd>F</kbd></td></tr>
+          <tr><td><i class="fa-solid fa-location-dot"></i><strong>Locate me</strong></td><td>Fly to your current location (requires browser permission).</td><td>—</td></tr>
+          <tr><td><i class="fa-solid fa-maximize"></i><strong>Fullscreen</strong></td><td>Enter or exit fullscreen map mode.</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3><i class="fa-solid fa-pen-ruler"></i> While drawing</h3>
+    <ul class="ticks">
+      <li>Click the map to place each vertex; a preview line follows the pointer and the drawing banner updates perimeter, area and the last edge live.</li>
+      <li><b>Finish:</b> double-click the last point, press <kbd>Enter</kbd>, click “Finish” in the banner, or click the first vertex (for a closed polygon).</li>
+      <li><b>Remove last point:</b> <kbd>Backspace</kbd> or the banner button. <b>Cancel the whole drawing:</b> <kbd>Esc</kbd> or “Cancel”.</li>
+      <li>A finished valid polygon is created as “Land N” with code <code>P-00N</code> and a fresh palette colour, automatically selected with its details panel open.</li>
+      <li>Zero-area polygons are rejected, and each land supports up to 1000 vertices; a clear warning toast is shown when a limit is reached.</li>
+    </ul>
+
+    <h3><i class="fa-solid fa-arrows-up-down-left-right"></i> Editing a selected land</h3>
+    <div class="grid-2">
+      <div class="mini teal">
+        <h4><i class="fa-solid fa-hand-pointer"></i> Drag, insert and delete</h4>
+        <ul class="ticks">
+          <li><b>Drag a numbered vertex:</b> with the Select tool active, select the land and drag any round handle; area, perimeter and edge list update instantly.</li>
+          <li><b>Insert a vertex:</b> click the small <b>+</b> handle in the middle of any edge to add a vertex exactly at its midpoint.</li>
+          <li><b>Delete a vertex:</b> double-click a vertex (allowed while more than 3 vertices remain).</li>
+        </ul>
+      </div>
+      <div class="mini">
+        <h4><i class="fa-solid fa-lock"></i> Lock shape &amp; undo</h4>
+        <ul class="ticks">
+          <li><b>Lock shape:</b> the “Lock shape (block vertex editing)” switch in the details panel hides the handles and blocks any geometry edit until unlocked.</li>
+          <li><b>Undo / redo:</b> every action (drawing, vertex edit, data edit, import, delete, clear) can be undone with <kbd>Ctrl+Z</kbd> and redone with <kbd>Ctrl+Y</kbd> for up to 40 steps.</li>
+          <li>You can temporarily hide vertices, edge lengths or labels from the Layers tab without changing data.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3><i class="fa-solid fa-bars"></i> Context menus (right-click)</h3>
+    <div class="table-wrap">
+      <table class="table-compact">
+        <thead><tr><th>Element</th><th>Available actions</th></tr></thead>
+        <tbody>
+          <tr><td><i class="fa-solid fa-draw-polygon"></i><strong>Land</strong></td><td>Open details • Focus on element • Print land • Duplicate • Copy coordinates • Delete</td></tr>
+          <tr><td><i class="fa-solid fa-route"></i><strong>Line / measure</strong></td><td>Rename • Focus on element • Copy coordinates • Hide / show on map • Delete</td></tr>
+          <tr><td><i class="fa-solid fa-map-pin"></i><strong>Pin</strong></td><td>Rename • Focus on element • Copy coordinates • Hide / show on map • Delete</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>A click outside the menu or <kbd>Esc</kbd> closes it. Each row in the Lands list also offers quick buttons to show/hide the land on the map, fly to it, or delete it with confirmation.</p>
+  </section>
+
+  <!-- ── Coordinates ─────────────────────────────────────────── -->
+  <section class="section" id="en-coords">
+    <div class="section-head">
+      <div class="sec-icon amber"><i class="fa-solid fa-location-crosshairs"></i></div>
+      <div>
+        <h2>Coordinate input</h2>
+        <p class="lead">Paste points in the “Coordinates” tab to plot a land or a line instantly — one point per line.</p>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="mini">
+        <h4><i class="fa-solid fa-globe"></i> UTM <span class="tag">Easting, Northing</span></h4>
+        <p>Pick a UTM zone (1–60) and hemisphere (North N or South S), then enter each point as <code>Easting, Northing</code>.</p>
+        <span class="code-block">500123.45, 3867890.12
+500256.10, 3867990.80
+500310.00, 3867740.35</span>
+        <p>Easting must be 100,000–1,000,000 and Northing 0–10,000,000. Conversion uses WGS84 (EPSG:326xx north / EPSG:327xx south).</p>
+      </div>
+      <div class="mini">
+        <h4><i class="fa-solid fa-location-dot"></i> Lat / Lon</h4>
+        <p>Enter each point as <code>Latitude, Longitude</code> in decimal degrees; directional formats with N/S and E/W are accepted too.</p>
+        <span class="code-block">36.191234, 44.009876
+36.192000, 44.011200
+36.190500, 44.012500</span>
+        <p>Latitude −90…90, longitude −180…180. Values may be separated by a comma, space, semicolon, <code>/</code> or <code>|</code>.</p>
+      </div>
+      <div class="mini">
+        <h4><i class="fa-solid fa-compass-drafting"></i> DMS <span class="tag">Degrees, minutes, seconds</span></h4>
+        <p>Degrees, minutes and seconds with N/S for latitude and E/W for longitude, in any of these forms:</p>
+        <span class="code-block">36°11′27.4″N 43°58′12.3″E
+N36°11′27.4″ E43°58′12.3″
+N36 11 27.4 E43 58 12.3</span>
+        <p>The direction may come before or after the value, and degree/minute/second symbols are optional when a direction is present. Minutes and seconds must be below 60.</p>
+      </div>
+    </div>
+
+    <h3><i class="fa-solid fa-list-check"></i> Input rules and validation</h3>
+    <ul class="ticks">
+      <li><b>One point per line:</b> put each coordinate pair on its own line. “Load sample” fills a valid example in the active system; “Clear” empties the box.</li>
+      <li><b>Arabic-Indic digits:</b> ٠١٢٣٤٥٦٧٨٩ are supported and converted automatically.</li>
+      <li><b>Automatic cleanup:</b> consecutive duplicate points and a closing point identical to the first are removed automatically when plotting.</li>
+      <li><b>Minimum points:</b> “Plot land” needs at least 3 valid points, “Plot line” needs 2. Invalid lines are skipped with a toast telling you how many were ignored.</li>
+      <li><b>After plotting:</b> the map flies to the new feature’s bounds, the new land’s details open, and the action is added to undo history.</li>
+    </ul>
+    <div class="tip"><i class="fa-solid fa-lightbulb"></i><span><b>Tip:</b> if your points are UTM coordinates (for example from a survey sheet), make sure the UTM zone and hemisphere match first. The default is zone 38N and you can change it from the same tab.</span></div>
+  </section>
+
+  <!-- ── Lands, layers, search ───────────────────────────────── -->
+  <section class="section" id="en-land">
+    <div class="section-head">
+      <div class="sec-icon"><i class="fa-solid fa-vector-square"></i></div>
+      <div>
+        <h2>Managing lands, layers and search</h2>
+        <p class="lead">Rich metadata for every land, full control over what appears on the map, and smart search across your project, places and coordinates.</p>
+      </div>
+    </div>
+
+    <h3><i class="fa-solid fa-pen-to-square"></i> Land data (details panel)</h3>
+    <div class="grid-2">
+      <div class="mini">
+        <h4><i class="fa-solid fa-pen"></i> Editable fields</h4>
+        <p><b>Land name</b> • <b>Owner / investor</b> • <b>Land code</b> • <b>Land use</b> (agricultural, residential, commercial, industrial, investment, government, mixed, other) • <b>Tenure status</b> (owned, leased, under review, disputed, reserved) • <b>Colour</b> • <b>Fill opacity</b> • <b>Notes</b> • <b>Lock shape</b>.</p>
+        <p>Changes apply live to the map, the land list and the header card, and are recorded in undo history when you finish editing a field.</p>
+      </div>
+      <div class="mini">
+        <h4><i class="fa-solid fa-chart-simple"></i> Automatically computed cards</h4>
+        <p><b>Area in dunums</b> (1 dunum = 2,500 m²) and <b>area in m²</b> • <b>Perimeter</b> • <b>Vertex count</b> • <b>Centroid</b> as latitude/longitude and UTM Easting / Northing • <b>Edge length table</b> with compass bearing and degrees for each edge.</p>
+      </div>
+    </div>
+    <h3><i class="fa-solid fa-wand-magic-sparkles"></i> Land actions</h3>
+    <div class="table-wrap">
+      <table class="table-compact">
+        <thead><tr><th>Action</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><i class="fa-solid fa-print"></i><strong>Print land</strong></td><td>Opens the print composer scoped to the selected land only.</td></tr>
+          <tr><td><i class="fa-solid fa-file-export"></i><strong>Export</strong></td><td>Downloads a GeoJSON file containing only the selected land.</td></tr>
+          <tr><td><i class="fa-solid fa-copy"></i><strong>Copy coordinates</strong></td><td>Copies the land’s vertices to the clipboard in the active coordinate system (UTM with the chosen zone, Lat/Lon or DMS), one vertex per line.</td></tr>
+          <tr><td><i class="fa-solid fa-clone"></i><strong>Duplicate</strong></td><td>Creates a copy with a new code and colour, slightly offset so it is easy to spot beside the original (<kbd>D</kbd>).</td></tr>
+          <tr><td><i class="fa-solid fa-crosshairs"></i><strong>Focus</strong></td><td>Pans and zooms the map to the selected land (<kbd>Space</kbd>).</td></tr>
+          <tr><td><i class="fa-solid fa-trash-can"></i><strong>Delete land</strong></td><td>Deletes after a confirmation dialog; undo with <kbd>Ctrl+Z</kbd> (<kbd>Delete</kbd>).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>In the “Project lands” list you can filter by name, owner or code and toggle each land’s visibility on the map without deleting it. The stat cards at the top show land count, total area in dunums and total perimeter, updating instantly with every edit.</p>
+
+    <h3><i class="fa-solid fa-layer-group"></i> Layers and basemaps</h3>
+    <div class="grid-2">
+      <div class="mini">
+        <h4><i class="fa-solid fa-satellite"></i> Basemaps (no API keys)</h4>
+        <p><b>Hybrid:</b> satellite imagery with place names and boundaries • <b>Satellite:</b> imagery only • <b>Street:</b> OpenStreetMap • <b>Terrain:</b> Esri topographic map. Map attribution is always shown in the status dock, and the chosen basemap is saved with the project.</p>
+      </div>
+      <div class="mini">
+        <h4><i class="fa-solid fa-eye"></i> Overlays and drawn elements</h4>
+        <p>Control visibility of <b>land labels &amp; areas</b>, <b>edge lengths of the selected land</b>, and <b>vertex handles</b>. The “Drawn elements” list shows lines and pins with show/hide, focus and delete buttons.</p>
+      </div>
+    </div>
+    <ul class="ticks">
+      <li><b>Clear lines &amp; pins:</b> removes drawn elements only, with confirmation and undo support.</li>
+      <li><b>Clear all lands:</b> removes lands, lines and pins together after confirmation — undo with <kbd>Ctrl+Z</kbd>.</li>
+    </ul>
+
+    <h3><i class="fa-solid fa-magnifying-glass"></i> Smart search</h3>
+    <ul class="ticks">
+      <li><b>Project lands:</b> type part of a land name, owner or code; local matches appear instantly while you type, and choosing one selects and focuses it.</li>
+      <li><b>Places:</b> search for any place or address (OpenStreetMap Nominatim); choosing a result drops a temporary search pin and flies there.</li>
+      <li><b>Coordinates:</b> paste UTM, Lat/Lon or DMS coordinates in the search field to jump straight to that location (“Go to coordinates” result).</li>
+      <li>Press <kbd>Enter</kbd> to pick the first result, or <kbd>Esc</kbd> / the <b>×</b> button to close results. Results are grouped into project lands, places on the map and coordinates.</li>
+    </ul>
+  </section>
+
+  <!-- ── Print & reports ─────────────────────────────────────── -->
+  <section class="section" id="en-print">
+    <div class="section-head">
+      <div class="sec-icon violet"><i class="fa-solid fa-print"></i></div>
+      <div>
+        <h2>Printing &amp; reports</h2>
+        <p class="lead">A built-in print engine composes a complete report — map, area summary and coordinate schedule — with a live preview before you print or download, and continuation pages are added automatically when the schedule outgrows one page.</p>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="mini">
+        <h4><i class="fa-solid fa-door-open"></i> Opening the print composer</h4>
+        <p><b>Print button in the top bar:</b> opens with scope “All elements”.</p>
+        <p><b>Ctrl + P:</b> opens with scope “Selected land” when a land is selected, otherwise all elements.</p>
+        <p><b>“Print land”:</b> from the details panel or the land’s right-click menu — prints that land only.</p>
+      </div>
+      <div class="mini">
+        <h4><i class="fa-solid fa-file-arrow-down"></i> Three output formats</h4>
+        <p><b>Print:</b> opens the browser print dialog sized to the chosen paper with zero margins, one page per report page.</p>
+        <p><b>PDF:</b> a single PDF matching the chosen paper (via jsPDF) containing every page, ready to share or print.</p>
+        <p><b>PNG:</b> a high-resolution image for each page (with multiple pages: <code>report_p1.png</code>, <code>report_p2.png</code>, …), ideal for slides or embedding.</p>
+      </div>
+    </div>
+
+    <h3><i class="fa-solid fa-sliders"></i> Report options</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Option</th><th>Details</th></tr></thead>
+        <tbody>
+          <tr><td><i class="fa-solid fa-layer-group"></i><strong>Report scope</strong></td><td><b>All elements</b> (every land, line and pin) • <b>Selected land</b> (available when a land is selected) • <b>Current map view</b> (exactly what the map shows: centre and zoom).</td></tr>
+          <tr><td><i class="fa-solid fa-file"></i><strong>Paper size</strong></td><td><code>A4</code> (297×210 mm) • <code>A3</code> (420×297 mm) • <code>A5</code> (210×148 mm).</td></tr>
+          <tr><td><i class="fa-solid fa-rotate"></i><strong>Orientation</strong></td><td>Landscape or portrait.</td></tr>
+          <tr><td><i class="fa-solid fa-satellite"></i><strong>Map background</strong></td><td>Hybrid • Satellite • Street • Terrain — independent of the working map basemap.</td></tr>
+          <tr><td><i class="fa-solid fa-heading"></i><strong>Report title &amp; subtitle</strong></td><td>Optional lines shown at the top of the page; the project name and report date are always included. Your choices are remembered for the next print.</td></tr>
+          <tr><td><i class="fa-solid fa-list-check"></i><strong>Content options</strong></td><td><b>Coordinate table</b> • <b>Area summary</b> • <b>Edge lengths &amp; distances</b> • <b>Land names &amp; areas</b> • <b>High print quality (300 DPI)</b> — when off, 150 DPI is used.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3><i class="fa-solid fa-file-lines"></i> What the report contains</h3>
+    <ul class="ticks">
+      <li><b>Header:</b> logo, project name, title, subtitle and report date.</li>
+      <li><b>Report map:</b> the chosen basemap with coloured land fills and outlines, lines and pins, land labels with areas (nudged beside small parcels with dashed leader lines so they stay visible) and edge lengths when there are one or two lands, plus an automatically drawn <b>north arrow</b> and <b>scale bar</b>. If the tile service has no imagery at the requested zoom (Esri’s grey “Map data not yet available” tiles), the engine steps down to a zoom that has real imagery; when offline, a subtle grid and a notice are drawn instead of a grey map.</li>
+      <li><b>Area summary:</b> number of lands, total area in dunums, square metres and hectares, and total perimeter.</li>
+      <li><b>Coordinate schedule:</b> one column per land with its name, area, point count, column headers (Easting / Northing / Lat / Lng) and every point numbered. The table adapts automatically (taller table, then smaller font, then up to 6 columns) to fit the lands on one page.</li>
+      <li><b>Continuation pages:</b> when rows still do not fit, page 1 is filled with the maximum coverage and one or more pages titled “Coordinate schedule (continued) — remaining land points” carry the rest; long parcels continue across columns with a “(cont.)” label and repeated headers — no point is ever dropped. “Page 1 of 2” chips appear in the preview and in every page footer.</li>
+      <li><b>Quality:</b> logical resolution is 150 DPI; enabling high quality doubles it to 300 DPI (for example A4 landscape: 3508×2480 px).</li>
+    </ul>
+    <div class="warn"><i class="fa-solid fa-triangle-exclamation"></i><span><b>Tip for direct printing:</b> in the browser print dialog enable <b>“Background graphics”</b> and set margins to <b>None</b> so colours and fills match the preview. Downloading PDF or PNG keeps every page exactly as composed, with no extra settings.</span></div>
+    <div class="note"><i class="fa-solid fa-circle-info"></i><span>Print preferences (paper, orientation, basemap, title and toggles) are saved with your project and reused next time. The report map requires an internet connection to fetch the chosen basemap tiles; if tiles cannot be loaded the report still completes with a subtle background grid and a clear notice.</span></div>
+  </section>
+
+  <!-- ── Import & export ─────────────────────────────────────── -->
+  <section class="section" id="en-io">
+    <div class="section-head">
+      <div class="sec-icon rose"><i class="fa-solid fa-file-import"></i></div>
+      <div>
+        <h2>Import &amp; export</h2>
+        <p class="lead">Bring data in from any survey source, and get it out ready for GIS software, Google Earth, Excel or a full backup.</p>
+      </div>
+    </div>
+
+    <h3><i class="fa-solid fa-cloud-arrow-up"></i> Importing</h3>
+    <div class="grid-2">
+      <div class="mini">
+        <h4><i class="fa-solid fa-hand-pointer"></i> How to import</h4>
+        <p>Click <b>“Import”</b> in the top bar and choose one or more files (or click the drop zone inside the dialog).</p>
+        <p>Or simply <b>drag and drop files</b> anywhere over the app: the “Drop files to import” overlay appears, then the import dialog opens. You can add more files to the dialog before starting the import.</p>
+      </div>
+      <div class="mini">
+        <h4><i class="fa-solid fa-code-branch"></i> Two import modes</h4>
+        <p><b>Merge with current project:</b> adds imported features without removing anything.</p>
+        <p><b>Replace current project:</b> clears existing lands, lines and pins first, then imports the files. Both modes are undoable with <kbd>Ctrl+Z</kbd>.</p>
+        <p>Maximum size per file: <b>8 MB</b>.</p>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Format</th><th>What is supported</th></tr></thead>
+        <tbody>
+          <tr><td><i class="fa-solid fa-file-code"></i><strong>JSON</strong></td><td>A full Misaaha backup (including settings and print preferences), or a legacy JSON file with <code>polygons</code> / <code>farmers</code> entries containing <code>farmerName</code> and <code>coordinates</code> as UTM (<code>easting/northing</code>) or (<code>lat/lng</code>) — converted automatically.</td></tr>
+          <tr><td><i class="fa-solid fa-file-code"></i><strong>GeoJSON</strong></td><td><code>FeatureCollection</code>, <code>Feature</code> or a bare geometry: Polygon, MultiPolygon, LineString, MultiLineString, Point, MultiPoint and GeometryCollection in WGS84 (longitude, latitude).</td></tr>
+          <tr><td><i class="fa-solid fa-earth-asia"></i><strong>KML</strong></td><td>Placemarks of type Polygon, LineString and Point (Google Earth files), including names, descriptions and colours.</td></tr>
+          <tr><td><i class="fa-solid fa-table"></i><strong>CSV</strong></td><td>A table with one point per row and English or Arabic headers: <code>lat/latitude</code> and <code>lng/lon/longitude</code> or <code>easting/x</code> and <code>northing/y</code>, plus optional <code>type/kind</code>, <code>id/group</code>, <code>name</code>, <code>owner/farmer</code>, <code>code</code>, <code>color</code>, <code>land_use</code>, <code>status</code> and <code>notes</code>. Rows sharing the same id (or type/name/code/owner) are grouped into one feature; supported types: parcel/polygon, line, measure and pin/point.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="ticks">
+      <li>File format is detected automatically from the extension and content (.json / .geojson / .kml / .csv or .txt).</li>
+      <li>Invalid files show a toast with the reason (unreadable file, no importable features, file too large…) while remaining valid files still import.</li>
+      <li>If an imported feature has no code or colour, a distinctive one is assigned automatically, and a summary toast reports how many lands, lines and pins were imported.</li>
+    </ul>
+
+    <h3><i class="fa-solid fa-file-export"></i> Exporting</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Format</th><th>Content &amp; typical use</th></tr></thead>
+        <tbody>
+          <tr><td><i class="fa-solid fa-map"></i><strong>GeoJSON</strong></td><td>All features: lands (Polygon), lines and measures (LineString) and pins (Point) in WGS84, with properties (name, owner, code, land use, status, area in dunums and m², perimeter/length, colour, notes). Ready for GIS software. The “Export” button in the details panel exports the selected land only.</td></tr>
+          <tr><td><i class="fa-solid fa-earth-americas"></i><strong>KML</strong></td><td>All features with styling and metadata for Google Earth and surveying tools.</td></tr>
+          <tr><td><i class="fa-solid fa-table"></i><strong>CSV</strong></td><td>A point-by-point table in UTF-8 with BOM so Excel opens it directly. Columns: <code>id, type, name, owner, code, land_use, status, point, lat, lng, easting, northing, area_m2, area_dunum, perimeter_m, length_m, notes, color</code>.</td></tr>
+          <tr><td><i class="fa-solid fa-floppy-disk"></i><strong>JSON (backup)</strong></td><td>A complete re-importable file: project name, lands, lines, pins, settings, print preferences and map view.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Exported files use clear names in the form <code>misaaha_&lt;project&gt;_&lt;kind&gt;_&lt;date-time&gt;</code>. Export preferences are saved with the project, and a toast confirms the file name after every successful download.</p>
+  </section>
+
+  <!-- ── Shortcuts ───────────────────────────────────────────── -->
+  <section class="section" id="en-keys">
+    <div class="section-head">
+      <div class="sec-icon blue"><i class="fa-regular fa-keyboard"></i></div>
+      <div>
+        <h2>Keyboard &amp; mouse shortcuts</h2>
+        <p class="lead">Reach every tool faster without leaving the map. Shortcuts are ignored while typing in a field.</p>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div>
+        <h3><i class="fa-solid fa-keyboard"></i> Keyboard</h3>
+        <div class="table-wrap">
+          <table class="table-compact" style="min-width:0">
+            <thead><tr><th>Key</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td><td>Undo the last action</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>Y</kbd> or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></td><td>Redo</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>P</kbd></td><td>Open the print composer (selected land if any)</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>Save the project immediately on this device</td></tr>
+              <tr><td><kbd>V</kbd></td><td>Select tool</td></tr>
+              <tr><td><kbd>P</kbd></td><td>Draw land tool</td></tr>
+              <tr><td><kbd>L</kbd></td><td>Draw line tool</td></tr>
+              <tr><td><kbd>M</kbd></td><td>Measure distance tool</td></tr>
+              <tr><td><kbd>K</kbd></td><td>Pin tool</td></tr>
+              <tr><td><kbd>F</kbd></td><td>Fit all elements</td></tr>
+              <tr><td><kbd>D</kbd></td><td>Duplicate the selected land</td></tr>
+              <tr><td><kbd>Enter</kbd></td><td>Finish the current drawing</td></tr>
+              <tr><td><kbd>Space</kbd></td><td>Focus the camera on the selected land</td></tr>
+              <tr><td><kbd>Backspace</kbd></td><td>Remove the last point while drawing</td></tr>
+              <tr><td><kbd>Delete</kbd></td><td>Delete the selected land (after confirmation)</td></tr>
+              <tr><td><kbd>Esc</kbd></td><td>Close menu/modal, cancel drawing, deselect, or close the drawer</td></tr>
+              <tr><td><kbd>+</kbd> / <kbd>=</kbd> and <kbd>−</kbd> / <kbd>_</kbd></td><td>Zoom in / out</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <h3><i class="fa-solid fa-computer-mouse"></i> Mouse &amp; touch</h3>
+        <div class="table-wrap">
+          <table class="table-compact" style="min-width:0">
+            <thead><tr><th>Action</th><th>Result</th></tr></thead>
+            <tbody>
+              <tr><td><i class="fa-solid fa-arrow-pointer"></i> Left click</td><td>Add a vertex while drawing / select an element</td></tr>
+              <tr><td><i class="fa-solid fa-arrow-pointer"></i> Double-click map</td><td>Finish drawing at the last point</td></tr>
+              <tr><td><i class="fa-solid fa-arrow-pointer"></i> Click first vertex while drawing</td><td>Close the polygon and finish</td></tr>
+              <tr><td><i class="fa-solid fa-circle-plus"></i> Click the + handle on an edge</td><td>Insert a vertex at the edge midpoint</td></tr>
+              <tr><td><i class="fa-solid fa-arrow-pointer"></i> Double-click a vertex</td><td>Delete the vertex (while at least 3 remain)</td></tr>
+              <tr><td><i class="fa-solid fa-hand"></i> Drag a numbered vertex</td><td>Move the vertex with live measurements</td></tr>
+              <tr><td><i class="fa-solid fa-hand"></i> Drag the map</td><td>Pan the view</td></tr>
+              <tr><td><i class="fa-solid fa-computer-mouse"></i> Mouse wheel</td><td>Zoom at the pointer</td></tr>
+              <tr><td><i class="fa-solid fa-computer-mouse"></i> Right-click an element</td><td>Open its context menu</td></tr>
+              <tr><td><i class="fa-solid fa-file-arrow-down"></i> Drag &amp; drop files</td><td>Open the import dialog directly</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tip"><i class="fa-solid fa-lightbulb"></i><span><b>Note:</b> inside a text field <kbd>Ctrl+Z</kbd> performs native text undo. After leaving the field, <kbd>Ctrl+Z</kbd> undoes the whole edit (such as changing a name or colour).</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Data & privacy ──────────────────────────────────────── -->
+  <section class="section" id="en-data">
+    <div class="section-head">
+      <div class="sec-icon"><i class="fa-solid fa-database"></i></div>
+      <div>
+        <h2>Data &amp; privacy</h2>
+        <p class="lead">Everything is stored locally in your browser — no servers, accounts or keys.</p>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="mini">
+        <h4><i class="fa-solid fa-floppy-disk"></i> Autosave</h4>
+        <p>Your project autosaves after every change under the local storage key <code>misaaha_project_v3</code>: lands, lines, pins, project name, settings (coordinate system, UTM zone, language, basemap, overlays), print preferences and map view/zoom. The “Saved” badge in the top bar confirms successful saves.</p>
+      </div>
+      <div class="mini">
+        <h4><i class="fa-solid fa-clock-rotate-left"></i> Undo history</h4>
+        <p>The app keeps the last <b>40 actions</b> for the current session (<kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>). History is not persisted across page reloads, but the final result is autosaved. Undo and redo buttons disable automatically when there is nothing to undo or redo.</p>
+      </div>
+      <div class="mini">
+        <h4><i class="fa-solid fa-shield-halved"></i> Privacy</h4>
+        <p>Your land data is never sent to any server. The internet is only used to load map libraries, fonts and icons from CDNs, map tiles from Esri and OpenStreetMap, and place search results from Nominatim. The visitor counter is local to each device (<code>gpsland_visitor_count</code>).</p>
+      </div>
+    </div>
+    <ul class="ticks">
+      <li><b>Limits:</b> 1,000 vertices per land, 8 MB per imported file, 40 undo steps.</li>
+      <li><b>Backups:</b> clearing browser data or switching browser/device starts from an empty project — export a JSON backup regularly and import it anywhere to restore the full project.</li>
+      <li><b>Internet:</b> needed for the display libraries (Leaflet, proj4, jsPDF, Font Awesome, Cairo font), map tiles and geocoding. The app can be opened directly from disk (<code>file://</code>) or through any local web server.</li>
+      <li><b>Language &amp; appearance:</b> the chosen language (Arabic RTL / English LTR) and basemap are saved with the project, and print preferences are kept between sessions.</li>
+    </ul>
+  </section>
+
+  <!-- ── FAQ ─────────────────────────────────────────────────── -->
+  <section class="section" id="en-faq">
+    <div class="section-head">
+      <div class="sec-icon amber"><i class="fa-solid fa-circle-question"></i></div>
+      <div>
+        <h2>FAQ &amp; troubleshooting</h2>
+        <p class="lead">The most common issues and their quick fixes.</p>
+      </div>
+    </div>
+    <div class="faq">
+      <details open>
+        <summary>The map is grey with no imagery or tiles do not load</summary>
+        <p>At high zoom levels in desert areas Esri answers with flat grey “Map data not yet available” tiles; the app detects them automatically and shows real imagery from a lower zoom instead. If the map stays grey your connection is probably blocked: check your internet connection and make sure a firewall or ad-blocker is not blocking <code>cdn.jsdelivr.net</code>, <code>cdnjs.cloudflare.com</code>, <code>fonts.googleapis.com</code>, <code>server.arcgisonline.com</code> or <code>tile.openstreetmap.org</code>. Try switching the basemap from the Layers tab (for example from Hybrid to Satellite) and reload the page.</p>
+      </details>
+      <details>
+        <summary>A second (or more) report page appeared, or the coordinate schedule is long</summary>
+        <p>This is intentional so that no point is dropped: the app widens the table and reduces the font first, then adds continuation pages. To reduce the number of pages choose the “Selected land” scope, switch the paper size to <code>A3</code>, or use landscape orientation.</p>
+      </details>
+      <details>
+        <summary>Printed pages come out without fills or with a white background</summary>
+        <p>In the browser print dialog enable “Background graphics” and set margins to “None”. Alternatively use the <b>PDF</b> or <b>PNG</b> buttons in the print composer — they save the page exactly as previewed.</p>
+      </details>
+      <details>
+        <summary>The PDF button does not work or says the PDF library is unavailable</summary>
+        <p>jsPDF is loaded from the internet when you request the PDF. Check your connection and that <code>cdnjs.cloudflare.com</code> is not blocked, then retry. You can also use the browser’s direct “Save as PDF” print destination.</p>
+      </details>
+      <details>
+        <summary>I entered UTM coordinates but nothing appears</summary>
+        <p>Make sure you picked the correct UTM zone (1–60) and hemisphere (North/South), that Easting is between 100,000 and 1,000,000, Northing is between 0 and 10,000,000, and every point is on its own line as <code>Easting, Northing</code>. A toast reports any ignored lines. Try “Load sample” to confirm the accepted format.</p>
+      </details>
+      <details>
+        <summary>Ctrl+Z does not undo my last change</summary>
+        <p>If the cursor is inside a text field, <kbd>Ctrl+Z</kbd> only undoes typing inside that field (standard browser behaviour). Click the map to blur the field, then use <kbd>Ctrl+Z</kbd> or the Undo button in the top bar. While drawing, <kbd>Backspace</kbd> or <kbd>Ctrl+Z</kbd> removes the last point and <kbd>Esc</kbd> cancels the drawing.</p>
+      </details>
+      <details>
+        <summary>How do I print only one land instead of the whole project?</summary>
+        <p>Select the land and click “Print land” in the details panel (or in its right-click menu), or press <kbd>Ctrl+P</kbd> while it is selected, or open the print composer and choose “Selected land” as the report scope.</p>
+      </details>
+      <details>
+        <summary>Why are vertex handles missing or edits refused?</summary>
+        <p>The “Lock shape” switch in the details panel may be on; turn it off to restore handles and editing. Also make sure the Select tool is active (not a drawing tool) and that “Vertex handles” is enabled in the Layers tab.</p>
+      </details>
+      <details>
+        <summary>Will my project disappear if I close the browser or clear my data?</summary>
+        <p>Your project survives closing the browser and restarting the device as long as site data is not cleared. Clearing browser data or local storage permanently deletes it; keep a JSON backup via “Export → Backup (JSON)” and import it whenever needed.</p>
+      </details>
+      <details>
+        <summary>The map or buttons do not respond on my phone</summary>
+        <p>On small screens the sidebar and details panel open as drawers; close them with <b>×</b> or by tapping the map. Selecting a land automatically closes the sidebar and opens the details drawer. Try rotating the screen or zooming out, and use a modern browser.</p>
+      </details>
+      <details>
+        <summary>How do I move my project to another device or share it with my team?</summary>
+        <p>Export “Backup (JSON)” and import it on the other device; it restores lands, lines, pins, settings and print preferences. For GIS software share GeoJSON or KML, and for Excel use CSV.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- ── About ───────────────────────────────────────────────── -->
+  <section class="section" id="en-about">
+    <div class="section-head">
+      <div class="sec-icon"><i class="fa-solid fa-circle-info"></i></div>
+      <div>
+        <h2>About &amp; credits</h2>
+        <p class="lead">Misaaha v3.0.0 — a complete land &amp; GIS studio that runs entirely in the browser.</p>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="mini">
+        <h4><i class="fa-solid fa-wand-magic-sparkles"></i> What’s new in 3.0</h4>
+        <p>A full-screen map workspace with floating panels, an advanced drawing and vertex-editing engine, complete autosave, smart search (lands + places + coordinates), broader import/export (GeoJSON / KML / CSV / JSON with legacy file support), a professional print engine up to 300 DPI with PDF and PNG output, full Arabic and English support, and higher performance and reliability with no API key.</p>
+      </div>
+      <div class="mini">
+        <h4><i class="fa-solid fa-calculator"></i> Geodesic calculations</h4>
+        <p>Areas are computed on a sphere of radius 6,378,137 m, distances with the haversine formula, and UTM ↔ WGS84 conversion (EPSG:326xx / 327xx) via proj4. Area unit: <b>1 dunum = 2,500 m²</b>. Perimeter closes the land ring; lines are open paths.</p>
+      </div>
+    </div>
+    <div class="pill-row">
+      <span class="pill"><i class="fa-solid fa-map"></i> Leaflet 1.9.4</span>
+      <span class="pill"><i class="fa-solid fa-satellite"></i> Esri World Imagery / Topo</span>
+      <span class="pill"><i class="fa-solid fa-road"></i> OpenStreetMap</span>
+      <span class="pill"><i class="fa-solid fa-globe"></i> proj4 2.12.1</span>
+      <span class="pill"><i class="fa-solid fa-file-pdf"></i> jsPDF 2.5.1</span>
+      <span class="pill"><i class="fa-solid fa-icons"></i> Font Awesome 6.5.2</span>
+      <span class="pill"><i class="fa-solid fa-font"></i> Cairo font</span>
+      <span class="pill"><i class="fa-solid fa-magnifying-glass"></i> Nominatim</span>
+    </div>
+    <div class="credit">
+      <span class="avatar" aria-hidden="true">O</span>
+      <div>
+        <b>Developer: Omar Najh — عمر ناجح</b>
+        <span>Support &amp; inquiries: <a href="mailto:omarnajh@gmail.com">omarnajh@gmail.com</a> • Misaaha v3.0.0</span>
+      </div>
+    </div>
+    <p style="margin-top:12px; font-size:12px; color:var(--slate-500)">Developed by Omar Najh. All rights reserved © 2026. Runs without an API key thanks to open map services and open-source libraries loaded from CDNs.</p>
+  </section>
+
+
+<footer class="foot">
+  <strong>مِساحة | Misaaha</strong> — استوديو الأراضي والإحداثيات • الإصدار 3.0.0<br>
+  تطوير: عمر ناجح • <a href="mailto:omarnajh@gmail.com">omarnajh@gmail.com</a>
+  <div class="foot-links">
+    <a href="index.html"><i class="fa-solid fa-map"></i> التطبيق</a>
+    <a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;"><i class="fa-solid fa-arrow-up"></i> أعلى الصفحة</a>
+  </div>
+</footer>
+
+<button type="button" class="to-top" id="toTop" title="العودة إلى الأعلى" aria-label="العودة إلى الأعلى"><i class="fa-solid fa-arrow-up"></i></button>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'misaaha_help_lang';
+  var meta = {
+    ar: { title: 'دليل الاستخدام | مِساحة — استوديو الأراضي والإحداثيات', sub: 'دليل الاستخدام • الإصدار 3.0.0', open: 'فتح التطبيق', top: 'العودة إلى الأعلى' },
+    en: { title: 'User Guide | Misaaha — Land & GIS Studio', sub: 'User Guide • Version 3.0.0', open: 'Open app', top: 'Back to top' }
+  };
+  function setLang(lang) {
+    lang = lang === 'en' ? 'en' : 'ar';
+    var m = meta[lang];
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.title = m.title;
+    var sub = document.querySelector('[data-brand-sub]'); if (sub) sub.textContent = m.sub;
+    var open = document.querySelector('[data-open-app] span'); if (open) open.textContent = m.open;
+    var brand = document.querySelector('[data-brand-name]'); if (brand) brand.textContent = lang === 'ar' ? 'مِساحة' : 'Misaaha';
+    var top = document.getElementById('toTop'); if (top) { top.title = m.top; top.setAttribute('aria-label', m.top); }
+    var nodes = document.querySelectorAll('[data-lang]');
+    for (var i = 0; i < nodes.length; i++) nodes[i].hidden = nodes[i].getAttribute('data-lang') !== lang;
+    var btns = document.querySelectorAll('[data-set-lang]');
+    for (var j = 0; j < btns.length; j++) {
+      var on = btns[j].getAttribute('data-set-lang') === lang;
+      btns[j].classList.toggle('active', on);
+      btns[j].setAttribute('aria-pressed', on ? 'true' : 'false');
     }
-  </script>
+    try { localStorage.setItem(KEY, lang); } catch (e) { /* ignore */ }
+  }
+  var btns = document.querySelectorAll('[data-set-lang]');
+  for (var i = 0; i < btns.length; i++) {
+    (function (b) { b.addEventListener('click', function () { setLang(b.getAttribute('data-set-lang')); }); })(btns[i]);
+  }
+  var saved = 'ar';
+  try { saved = localStorage.getItem(KEY) || 'ar'; } catch (e) { /* ignore */ }
+  setLang(saved === 'en' ? 'en' : 'ar');
+
+  // Back-to-top button visibility
+  var toTop = document.getElementById('toTop');
+  if (toTop) {
+    var onScroll = function () { toTop.classList.toggle('show', (window.scrollY || document.documentElement.scrollTop || 0) > 520); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    onScroll();
+  }
+})();
+</script>
 </body>
-</html> 
+</html>

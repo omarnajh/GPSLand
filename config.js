@@ -1,137 +1,117 @@
-// GPS Coordinate Plotter Configuration
-// Replace 'YOUR_API_KEY_HERE' with your actual Google Maps API key
-
+/*
+ * مِساحة | Misaaha — Land & GIS Studio
+ * Application configuration (v3.0)
+ *
+ * Everything in this file can be edited without touching the application code.
+ * The map uses Leaflet + open tile services, so no API key is required.
+ */
 window.APP_CONFIG = {
-    // Google Maps API Configuration
-    GOOGLE_MAPS_API_KEY: 'YOUR_API_KEY_HERE', // Replace with your actual API key
-    
-    // Coordinate System Configuration
-    UTM_ZONE: 38, // UTM Zone for Iraq/Middle East
-    // Dunum Conversion: 1 dunum = 2500 m² (Iraqi/Jordanian standard)
-    DUNUM_CONVERSION: 2500, // مساحة الدونم = 2500 متر مربع (المعيار العراقي/الأردني)
-    
-    // Map Configuration
-    DEFAULT_ZOOM: 18,
-    MAX_ZOOM: 22,
-    DEFAULT_CENTER: { 
-        lat: 34.979977081647554, 
-        lng: 43.362018079789166 
-    }, // Iraq region
-    
-    // Application Settings
-    MAX_POINTS: 1000, // Maximum number of coordinate points
-    MAX_HISTORY_SIZE: 20, // Maximum undo/redo history size
-    TOAST_DURATION: 3000, // Toast notification duration in milliseconds
-    
-    // Coordinate Validation Ranges
-    COORDINATE_RANGES: {
-        UTM: {
-            EASTING: { min: 0, max: 1000000 },
-            NORTHING: { min: 0, max: 10000000 }
-        },
-        LAT: { min: -90, max: 90 },
-        LNG: { min: -180, max: 180 }
-    },
-    
-    // Sample Coordinates for testing
-    SAMPLE_COORDINATES: {
-        UTM: `357846,3867702*357706,3867583
-357522,3867753*357578,3867819
-357506,3867904*357618,3867982`,
-        
-        LATLON: `31.9539,35.9106
-31.9540,35.9107*31.9541,35.9108
-31.9542,35.9109*31.9543,35.9110`
-    },
-    
-    // Export Settings
-    EXPORT_FORMATS: ['json', 'csv', 'kml'],
+    APP_NAME: 'Misaaha',
+    APP_NAME_AR: 'مِساحة',
+    APP_NAME_EN: 'Misaaha',
+    VERSION: '3.0.0',
+
+    // ── Default map view ────────────────────────────────────────────────
+    DEFAULT_CENTER: { lat: 34.97997708, lng: 43.36201808 },
+    DEFAULT_ZOOM: 15,
+    MAX_ZOOM: 21,
+    DEFAULT_BASEMAP: 'hybrid', // hybrid | satellite | street | terrain
+
+    // ── Coordinate reference system ─────────────────────────────────────
+    UTM_ZONE: 38,              // 1..60 (Iraq is covered by zones 37N–39N)
+    UTM_HEMISPHERE: 'N',       // N | S
+
+    // ── Units ───────────────────────────────────────────────────────────
+    DUNUM_CONVERSION: 2500,   // 1 دونم = 2500 m² (Iraqi / Jordanian standard)
+
+    // ── Limits & behaviour ──────────────────────────────────────────────
+    MAX_POINTS: 1000,
+    MAX_HISTORY_SIZE: 40,
+    TOAST_DURATION: 3400,
     AUTO_SAVE: true,
-    
-    // UI Settings
-    DEFAULT_COLOR: '#ff0000',
-    DEFAULT_OPACITY: 0.35,
-    
-    // Error Messages (Arabic)
-    ERROR_MESSAGES: {
-        API_LOAD_ERROR: 'خطأ في تحميل خرائط Google. يرجى التحقق من اتصال الإنترنت وإعدادات API.',
-        COORDINATE_PARSE_ERROR: 'خطأ في تحليل الإحداثيات',
-        CONVERSION_ERROR: 'خطأ في تحويل الإحداثيات',
-        VALIDATION_ERROR: 'خطأ في التحقق من صحة البيانات',
-        EXPORT_ERROR: 'خطأ في تصدير البيانات',
-        SAVE_ERROR: 'خطأ في حفظ البيانات'
+    STORAGE_KEY: 'misaaha_project_v3',
+    MAX_IMPORT_SIZE_MB: 8,
+
+    // ── Colours ─────────────────────────────────────────────────────────
+    COLOR_PALETTE: [
+        '#14B8A6', '#F59E0B', '#3B82F6', '#EF4444', '#A855F7',
+        '#84CC16', '#EC4899', '#06B6D4', '#F97316', '#6366F1'
+    ],
+    DEFAULT_OPACITY: 0.28,
+    DEFAULT_LINE_COLOR: '#38BDF8',
+    DEFAULT_MEASURE_COLOR: '#FBBF24',
+    DEFAULT_PIN_COLOR: '#F43F5E',
+
+    // ── Map basemaps (Leaflet tile layers) ──────────────────────────────
+    BASEMAPS: {
+        hybrid: {
+            nameAr: 'هجين', nameEn: 'Hybrid', icon: 'fa-layer-group',
+            base: {
+                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+                maxNativeZoom: 19,
+                attribution: 'Imagery © Esri, Maxar, Earthstar Geographics'
+            },
+            overlay: {
+                url: 'https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+                maxNativeZoom: 19
+            }
+        },
+        satellite: {
+            nameAr: 'أقمار صناعية', nameEn: 'Satellite', icon: 'fa-satellite',
+            base: {
+                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+                maxNativeZoom: 19,
+                attribution: 'Imagery © Esri, Maxar, Earthstar Geographics'
+            }
+        },
+        street: {
+            nameAr: 'شوارع', nameEn: 'Streets', icon: 'fa-road',
+            base: {
+                url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+                subdomains: ['a', 'b', 'c'],
+                maxNativeZoom: 19,
+                attribution: '© OpenStreetMap contributors'
+            }
+        },
+        terrain: {
+            nameAr: 'تضاريس', nameEn: 'Terrain', icon: 'fa-mountain-sun',
+            base: {
+                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+                maxNativeZoom: 19,
+                attribution: 'Topo © Esri, HERE, Garmin, USGS'
+            }
+        }
     },
-    
-    // Success Messages (Arabic)
-    SUCCESS_MESSAGES: {
-        APP_LOADED: 'تم تحميل التطبيق بنجاح!',
-        POLYGON_DRAWN: 'تم رسم المضلع بنجاح!',
-        LINE_DRAWN: 'تم رسم الخط بنجاح!',
-        DATA_EXPORTED: 'تم تصدير البيانات بنجاح',
-        DATA_SAVED: 'تم حفظ البيانات بنجاح',
-        UNDO_SUCCESS: 'تم التراجع عن الإجراء السابق',
-        REDO_SUCCESS: 'تم إعادة الإجراء'
+
+    // ── Sample land (offsets in degrees around DEFAULT_CENTER) ──────────
+    SAMPLE_POLYGON_OFFSETS: [
+        { dLat: 0.00032, dLng: -0.00044 },
+        { dLat: 0.00040, dLng: 0.00028 },
+        { dLat: 0.00010, dLng: 0.00044 },
+        { dLat: -0.00020, dLng: 0.00016 },
+        { dLat: -0.00012, dLng: -0.00030 }
+    ],
+
+    // ── Paper sizes (mm) for the print composer ─────────────────────────
+    PAPER_SIZES: {
+        A4: { width: 297, height: 210 },
+        A3: { width: 420, height: 297 },
+        A5: { width: 210, height: 148 }
     },
-    
-    // Warning Messages (Arabic)
-    WARNING_MESSAGES: {
-        NO_UNDO: 'لا توجد إجراءات للتراجع عنها',
-        NO_REDO: 'لا توجد إجراءات لإعادة تنفيذها',
-        NO_DATA_EXPORT: 'لا توجد بيانات للتصدير',
-        INSUFFICIENT_POINTS: 'يجب إدخال 3 نقاط على الأقل لرسم المضلع'
-    }
+    PRINT_DPI: 150, // logical resolution; final output can be rendered at 2× (300 DPI)
+    PRINT_QUALITY_SCALE: 2
 };
 
-// Configuration validation
-(function() {
+(function validateConfig() {
     'use strict';
-    
-    // Check if API key is set
-    if (!APP_CONFIG.GOOGLE_MAPS_API_KEY || APP_CONFIG.GOOGLE_MAPS_API_KEY === 'YOUR_API_KEY_HERE') {
-        console.warn('⚠️ Google Maps API key not configured. Please set your API key in config.js');
-        
-        // Show warning to user
-        const warningDiv = document.createElement('div');
-        warningDiv.style.cssText = `
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            background: #fff3cd;
-            color: #856404;
-            padding: 15px;
-            border-radius: 8px;
-            border: 1px solid #ffeaa7;
-            z-index: 10000;
-            max-width: 300px;
-            font-family: 'Cairo', sans-serif;
-            direction: rtl;
-        `;
-        warningDiv.innerHTML = `
-            <strong>تحذير:</strong><br>
-            مفتاح API خرائط Google غير مُعد. يرجى إعداده في ملف config.js
-        `;
-        document.body.appendChild(warningDiv);
-        
-        // Remove warning after 10 seconds
-        setTimeout(() => {
-            if (warningDiv.parentNode) {
-                warningDiv.parentNode.removeChild(warningDiv);
-            }
-        }, 10000);
+    const c = window.APP_CONFIG;
+    if (!c || typeof c !== 'object') {
+        console.error('APP_CONFIG is missing or invalid.');
+        return;
     }
-    
-    // Validate configuration
-    if (APP_CONFIG.UTM_ZONE < 1 || APP_CONFIG.UTM_ZONE > 60) {
-        console.error('❌ Invalid UTM zone configuration');
-    }
-    
-    if (APP_CONFIG.DUNUM_CONVERSION <= 0) {
-        console.error('❌ Invalid dunum conversion factor');
-    }
-    
-    if (APP_CONFIG.MAX_POINTS < 3) {
-        console.error('❌ Maximum points must be at least 3');
-    }
-    
-    console.log('✅ Configuration loaded successfully');
-})(); 
+    if (!(c.UTM_ZONE >= 1 && c.UTM_ZONE <= 60)) c.UTM_ZONE = 38;
+    if (!(c.DUNUM_CONVERSION > 0)) c.DUNUM_CONVERSION = 2500;
+    if (!(c.MAX_POINTS >= 3)) c.MAX_POINTS = 1000;
+    if (!c.BASEMAPS || !c.BASEMAPS[c.DEFAULT_BASEMAP]) c.DEFAULT_BASEMAP = 'hybrid';
+    if (!Array.isArray(c.COLOR_PALETTE) || !c.COLOR_PALETTE.length) c.COLOR_PALETTE = ['#14B8A6', '#F59E0B', '#3B82F6'];
+})();

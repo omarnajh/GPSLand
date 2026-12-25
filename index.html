@@ -2,301 +2,534 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>تطبيق تحديد الإحداثيات - GPS Coordinate Plotter</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="مِساحة — استوديو احترافي لإدارة الأراضي، رسم المضلعات، تحويل الإحداثيات، حساب المساحات وطباعة التقارير.">
+  <title>مِساحة | استوديو الأراضي والإحداثيات</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Cpath d='M32 12c-8 0-14 6-14 14 0 10 14 26 14 26s14-16 14-26c0-8-6-14-14-14zm0 19a5 5 0 110-10 5 5 0 010 10z' fill='%23fff'/%3E%3C/svg%3E">
+
+  <!-- Fonts & icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+  <!-- Mapping & geodesy libraries -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/proj4@2.12.1/dist/proj4.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
   <link rel="stylesheet" href="main.css">
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
-  <!-- Header -->
-  <header class="header">
-    <div class="container">
-      <h1><i class="fas fa-map-marked-alt"></i> <span class="lang-ar">تطبيق تحديد الإحداثيات</span><span class="lang-en" style="display:none;">GPS Coordinate Plotter</span></h1>
-      <p><span class="lang-ar">برنامج حساب المساحات الزراعية</span><span class="lang-en" style="display:none;">Area Calculator</span></p>
-      <div id="locationDisplay" class="location-display" style="display: none;">
-        <i class="fas fa-map-pin"></i>
-        <span id="cityName">...</span>
-      </div>
-      <div class="header-actions">
-        <a href="help.html" class="help-btn" title="صفحة المساعدة - Help Page">
-          <i class="fas fa-question-circle"></i>
-          <span class="lang-ar">المساعدة</span>
-          <span class="lang-en" style="display:none;">Help</span>
-        </a>
-        <div class="language-toggle">
-          <button class="language-btn active" id="langArBtn" type="button">العربية</button>
-          <button class="language-btn" id="langEnBtn" type="button">English</button>
+<div id="app" class="app" data-tool="select">
+
+  <!-- ══════════════ Top bar ══════════════ -->
+  <header class="topbar" id="topbar">
+    <button id="sidebarToggle" class="icon-btn topbar-toggle" type="button" title="إظهار / إخفاء لوحة العمل" data-i18n-title="toggleSidebar">
+      <i class="fa-solid fa-table-columns"></i>
+    </button>
+
+    <div class="brand" aria-label="Misaaha">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8 29.5 14.5 10l9.5 7.5L31 8l2 21.5-13 4.5L8 29.5Z" fill="rgba(255,255,255,.16)" stroke="white" stroke-width="2.4" stroke-linejoin="round"/>
+          <circle cx="14.5" cy="10" r="2.6" fill="#fbbf24"/>
+          <circle cx="24" cy="17.5" r="2.6" fill="white"/>
+          <circle cx="31" cy="8" r="2.6" fill="#fbbf24"/>
+          <circle cx="20" cy="34" r="2.2" fill="white"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong data-i18n="brandName">مِساحة</strong>
+        <small data-i18n="brandSub">استوديو الأراضي والإحداثيات</small>
+      </span>
+    </div>
+
+    <div class="project-field" title="اسم المشروع" data-i18n-title="projectName">
+      <i class="fa-regular fa-folder-open"></i>
+      <input id="projectName" type="text" maxlength="70" value="مشروع إدارة الأراضي" aria-label="اسم المشروع" data-i18n-aria="projectName">
+    </div>
+
+    <div class="search-box" id="searchBox">
+      <i class="fa-solid fa-magnifying-glass search-icon"></i>
+      <input id="globalSearch" type="text" autocomplete="off" spellcheck="false"
+             placeholder="ابحث عن مكان أو إحداثيات…" data-i18n-placeholder="searchPlaceholder"
+             aria-label="بحث" data-i18n-aria="search">
+      <span class="search-spinner" id="searchSpinner" hidden><i class="fa-solid fa-circle-notch fa-spin"></i></span>
+      <button id="searchClear" class="search-clear" type="button" hidden title="مسح"><i class="fa-solid fa-xmark"></i></button>
+      <div id="searchResults" class="search-results" hidden></div>
+    </div>
+
+    <div class="topbar-spacer"></div>
+
+    <div class="save-status" id="saveStatus" title="الحفظ التلقائي">
+      <i class="fa-solid fa-cloud-arrow-up"></i>
+      <span id="saveStatusText" data-i18n="saved">محفوظ</span>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="undoBtn" class="icon-btn" type="button" disabled title="تراجع (Ctrl+Z)" data-i18n-title="undoTitle">
+        <i class="fa-solid fa-rotate-left"></i>
+      </button>
+      <button id="redoBtn" class="icon-btn" type="button" disabled title="إعادة (Ctrl+Y)" data-i18n-title="redoTitle">
+        <i class="fa-solid fa-rotate-right"></i>
+      </button>
+      <span class="topbar-divider"></span>
+      <button id="importBtn" class="btn btn-ghost topbar-text-btn" type="button" title="استيراد ملفات" data-i18n-title="importTitle">
+        <i class="fa-solid fa-file-import"></i><span data-i18n="import">استيراد</span>
+      </button>
+      <div class="dropdown" id="exportDropdown">
+        <button id="exportBtn" class="btn btn-ghost topbar-text-btn" type="button" aria-haspopup="true" aria-expanded="false">
+          <i class="fa-solid fa-file-export"></i><span data-i18n="export">تصدير</span><i class="fa-solid fa-chevron-down tiny"></i>
+        </button>
+        <div class="dropdown-menu" id="exportMenu" hidden>
+          <button type="button" data-export="geojson"><i class="fa-solid fa-earth-asia"></i><span><b>GeoJSON</b><small data-i18n="exportGeoDesc">ملف خرائط متوافق مع برامج GIS</small></span></button>
+          <button type="button" data-export="kml"><i class="fa-solid fa-earth-americas"></i><span><b>KML</b><small data-i18n="exportKmlDesc">Google Earth وبرامج المساحة</small></span></button>
+          <button type="button" data-export="csv"><i class="fa-solid fa-table"></i><span><b>CSV</b><small data-i18n="exportCsvDesc">جدول إحداثيات ومساحات لإكسل</small></span></button>
+          <button type="button" data-export="json"><i class="fa-regular fa-floppy-disk"></i><span><b data-i18n="exportJsonTitle">نسخة احتياطية (JSON)</b><small data-i18n="exportJsonDesc">مشروع كامل قابل للاستيراد لاحقًا</small></span></button>
         </div>
       </div>
+      <button id="helpBtn" class="icon-btn" type="button" title="المساعدة والاختصارات" data-i18n-title="helpTitle">
+        <i class="fa-regular fa-circle-question"></i>
+      </button>
+      <button id="langToggle" class="lang-btn" type="button" title="Switch to English">EN</button>
+      <button id="printBtn" class="btn btn-primary" type="button" title="طباعة المخطط والتقرير (Ctrl+P)" data-i18n-title="printTitle">
+        <i class="fa-solid fa-print"></i><span data-i18n="print">طباعة</span>
+      </button>
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="main-content">
-    <div class="container">
-      <!-- Map Section -->
-      <section class="map-section">
-        <div class="map-container">
-          <div id="map"></div>
-          <div class="map-controls">
-            <div class="map-type-selector">
-              <h4><i class="fas fa-layer-group"></i> <span class="lang-ar">نوع الخريطة</span><span class="lang-en" style="display:none;">Map Type</span></h4>
-              <div class="radio-group">
-                <label class="radio-item">
-                  <input type="radio" name="mapType" value="roadmap" checked>
-                  <span class="radio-custom"></span>
-                  <i class="fas fa-road"></i> <span class="lang-ar">طرق</span><span class="lang-en" style="display:none;">Road</span>
-                </label>
-                <label class="radio-item">
-                  <input type="radio" name="mapType" value="satellite">
-                  <span class="radio-custom"></span>
-                  <i class="fas fa-satellite"></i> <span class="lang-ar">أقمار صناعية</span><span class="lang-en" style="display:none;">Satellite</span>
-                </label>
-                <label class="radio-item">
-                  <input type="radio" name="mapType" value="hybrid">
-                  <span class="radio-custom"></span>
-                  <i class="fas fa-map"></i> <span class="lang-ar">هجين</span><span class="lang-en" style="display:none;">Hybrid</span>
-                </label>
-                <label class="radio-item">
-                  <input type="radio" name="mapType" value="terrain">
-                  <span class="radio-custom"></span>
-                  <i class="fas fa-mountain"></i> <span class="lang-ar">تضاريس</span><span class="lang-en" style="display:none;">Terrain</span>
-                </label>
-              </div>
-            </div>
-            <div class="coordinate-display">
-              <h4><i class="fas fa-crosshairs"></i> <span class="lang-ar">الإحداثيات الحالية</span><span class="lang-en" style="display:none;">Current Coordinates</span></h4>
-              <div id="currentCoordinates" class="coordinate-box">
-                <span class="lang-ar">انقر على الخريطة لعرض الإحداثيات</span><span class="lang-en" style="display:none;">Click on the map to show coordinates</span>
-              </div>
-              <div class="coordinate-instructions">
-                <p><i class="fas fa-info-circle"></i> <strong><span class="lang-ar">رسم الخط:</span><span class="lang-en" style="display:none;">Draw Line:</span></strong> <span class="lang-ar">انقر بالزر الأيمن لبدء رسم خط، ثم انقر مرة أخرى لإنهاء الخط وعرض المسافة</span><span class="lang-en" style="display:none;">Right-click to start drawing a line, then right-click again to finish and show the distance</span></p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+  <!-- ══════════════ Workspace ══════════════ -->
+  <div class="workspace" id="workspace">
 
-      <!-- Input Section -->
-      <section class="input-section">
-        <div class="input-grid">
-          <!-- Coordinate Input -->
-          <div class="input-card">
-            <h3><i class="fas fa-edit"></i> <span class="lang-ar">إدخال الإحداثيات</span><span class="lang-en" style="display:none;">Enter Coordinates</span></h3>
-            
-            <!-- Coordinate System Selector -->
-            <div class="coordinate-system-selector">
-              <h4><i class="fas fa-globe"></i> <span class="lang-ar">نظام الإحداثيات</span><span class="lang-en" style="display:none;">Coordinate System</span></h4>
-              <div class="radio-group">
-                <label class="radio-item">
-                  <input type="radio" name="coordinateSystem" value="utm" checked>
-                  <span class="radio-custom"></span>
-                  <i class="fas fa-grid-3"></i> <span class="lang-ar">UTM</span><span class="lang-en" style="display:none;">UTM</span>
-                </label>
-                <label class="radio-item">
-                  <input type="radio" name="coordinateSystem" value="latlon">
-                  <span class="radio-custom"></span>
-                  <i class="fas fa-map-marker-alt"></i> <span class="lang-ar">Lat/Lon</span><span class="lang-en" style="display:none;">Lat/Lon</span>
-                </label>
-              </div>
-            </div>
-            
-            <div class="input-help">
-              <p><strong><span class="lang-ar">تنسيق الإحداثيات:</span><span class="lang-en" style="display:none;">Coordinate Format:</span></strong></p>
-              <ul id="coordinateFormatHelp">
-                <li><span class="lang-ar">UTM:</span><span class="lang-en" style="display:none;">UTM:</span> <code>Easting,Northing</code></li>
-                <li><span class="lang-ar">مثال:</span><span class="lang-en" style="display:none;">Example:</span> <code>123456.78,9876543.21</code></li>
-                <li><span class="lang-ar">يمكن إدخال عدة نقاط مفصولة بـ <code>*</code></span><span class="lang-en" style="display:none;">You can enter multiple points separated by <code>*</code></span></li>
-              </ul>
-            </div>
-            <textarea 
-              id="coordinateInput" 
-              placeholder="أدخل الإحداثيات هنا...
-مثال:
-123456.78,9876543.21
-234567.89,9876544.32*345678.90,9876545.43"
-              rows="8"
-            ></textarea>
-            <div class="input-actions">
-              <button id="clearInput" class="btn btn-secondary">
-                <i class="fas fa-eraser"></i> <span class="lang-ar">مسح</span><span class="lang-en" style="display:none;">Clear</span>
-              </button>
-              <button id="loadSample" class="btn btn-secondary">
-                <i class="fas fa-download"></i> <span class="lang-ar">تحميل مثال</span><span class="lang-en" style="display:none;">Load Sample</span>
-              </button>
-            </div>
-          </div>
+    <div id="map" class="map" role="application" aria-label="خريطة تفاعلية" data-i18n-aria="mapAria"></div>
 
-          <!-- Drawing Options -->
-          <div class="input-card">
-            <h3><i class="fas fa-palette"></i> <span class="lang-ar">خيارات الرسم</span><span class="lang-en" style="display:none;">Drawing Options</span></h3>
-            <div class="form-group">
-              <label for="farmerName">
-                <i class="fas fa-user"></i> <span class="lang-ar">اسم المالك/الفلاح</span><span class="lang-en" style="display:none;">Farmer/Owner Name</span>
-              </label>
-              <input type="text" id="farmerName" placeholder="أدخل الاسم هنا">
-            </div>
-            <div class="form-group">
-              <label for="polygonColor">
-                <i class="fas fa-fill-drip"></i> <span class="lang-ar">لون الرسم</span><span class="lang-en" style="display:none;">Polygon Color</span>
-              </label>
-              <input type="color" id="polygonColor" value="#ff0000">
-            </div>
-            <div class="form-group">
-              <label for="polygonOpacity">
-                <i class="fas fa-eye"></i> <span class="lang-ar">شفافية التعبئة</span><span class="lang-en" style="display:none;">Fill Opacity</span>
-              </label>
-              <input type="range" id="polygonOpacity" min="0.1" max="1" step="0.1" value="0.35">
-              <span id="opacityValue">35%</span>
-            </div>
-            <button id="drawPolygon" class="btn btn-primary">
-              <i class="fas fa-draw-polygon"></i> <span class="lang-ar">رسم المضلع</span><span class="lang-en" style="display:none;">Draw Polygon</span>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Results Section -->
-      <section class="results-section" id="resultsSection" style="display: none;">
-        <div class="results-grid">
-          <div class="results-card">
-            <h3><i class="fas fa-calculator"></i> <span class="lang-ar">الحسابات</span><span class="lang-en" style="display:none;">Calculations</span></h3>
-            <div class="calculation-results">
-              <div class="result-item">
-                <span class="result-label"><span class="lang-ar">المساحة الكلية:</span><span class="lang-en" style="display:none;">Total Area:</span></span>
-                <span id="totalArea" class="result-value">-</span>
-              </div>
-              <div class="result-item">
-                <span class="result-label"><span class="lang-ar">عدد النقاط:</span><span class="lang-en" style="display:none;">Point Count:</span></span>
-                <span id="pointCount" class="result-value">-</span>
-              </div>
-              <div class="result-item">
-                <span class="result-label"><span class="lang-ar">المحيط:</span><span class="lang-en" style="display:none;">Perimeter:</span></span>
-                <span id="perimeter" class="result-value">-</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="results-card">
-            <h3><i class="fas fa-ruler"></i> <span class="lang-ar">المسافات بين النقاط</span><span class="lang-en" style="display:none;">Distances Between Points</span></h3>
-            <div id="distanceResults" class="distance-list">
-              <!-- Distance results will be populated here -->
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Coordinates Section (for printing) -->
-      <section class="coordinates-section" id="coordinatesSection" style="display: none;">
-        <div class="coordinates-card">
-          <h3><i class="fas fa-map-marker-alt"></i> <span class="lang-ar">قائمة الإحداثيات (GPS)</span><span class="lang-en" style="display:none;">Coordinate List (GPS)</span></h3>
-          <div id="coordinateList" class="coordinate-list">
-            <!-- Coordinates will be populated here -->
-          </div>
-        </div>
-      </section>
-
-      <!-- Export Section -->
-      <section class="export-section">
-        <div class="export-card">
-          <h3><i class="fas fa-share-alt"></i> <span class="lang-ar">تصدير البيانات</span><span class="lang-en" style="display:none;">Export Data</span></h3>
-          <div class="export-buttons">
-            <button id="exportData" class="btn btn-success">
-              <i class="fas fa-file-export"></i> <span class="lang-ar">تصدير البيانات</span><span class="lang-en" style="display:none;">Export Data</span>
-            </button>
-            <button id="importData" class="btn btn-primary">
-              <i class="fas fa-file-import"></i> <span class="lang-ar">استيراد البيانات</span><span class="lang-en" style="display:none;">Import Data</span>
-            </button>
-            <input type="file" id="importFileInput" accept="application/json" style="display:none;" multiple />
-            <button id="printMap" class="btn btn-info">
-              <i class="fas fa-print"></i> <span class="lang-ar">طباعة الخريطة</span><span class="lang-en" style="display:none;">Print Map</span>
-            </button>
-            <button id="undoAction" class="btn btn-secondary">
-              <i class="fas fa-undo"></i> <span class="lang-ar">تراجع</span><span class="lang-en" style="display:none;">Undo</span>
-            </button>
-            <button id="redoAction" class="btn btn-secondary">
-              <i class="fas fa-redo"></i> <span class="lang-ar">إعادة</span><span class="lang-en" style="display:none;">Redo</span>
-            </button>
-            <button id="clearLine" class="btn btn-warning">
-              <i class="fas fa-minus"></i> <span class="lang-ar">مسح الخط</span><span class="lang-en" style="display:none;">Clear Line</span>
-            </button>
-            <button id="clearMap" class="btn btn-danger">
-              <i class="fas fa-trash"></i> <span class="lang-ar">مسح الخريطة</span><span class="lang-en" style="display:none;">Clear Map</span>
-            </button>
-            <button id="editPolygon" class="btn btn-primary" style="display:none;">
-              <i class="fas fa-edit"></i> <span class="lang-ar">تعديل المضلع</span><span class="lang-en" style="display:none;">Edit Polygon</span>
-            </button>
-            <button id="doneEditPolygon" class="btn btn-success" style="display:none;">
-              <i class="fas fa-check"></i> <span class="lang-ar">تم</span><span class="lang-en" style="display:none;">Done</span>
-            </button>
-          </div>
-          <div id="editInstructions" style="display:none; margin-top:10px; color:#007bff; font-weight:bold;">
-            <span class="lang-ar">اسحب النقاط لتعديل المضلع. عند الانتهاء اضغط "تم".</span><span class="lang-en" style="display:none;">Drag points to edit the polygon. When finished, click "Done".</span>
-          </div>
-        </div>
-      </section>
+    <div id="mapOfflineBanner" class="map-alert" hidden>
+      <i class="fa-solid fa-wifi"></i>
+      <span data-i18n="tilesWarning">تعذر تحميل بعض بلاطات الخريطة. يمكنك متابعة العمل والرسم، وستظهر الخريطة عند عودة الاتصال.</span>
     </div>
-  </main>
 
-  <!-- Loading Overlay -->
-  <div id="loadingOverlay" class="loading-overlay" style="display: none;">
-    <div class="loading-spinner">
-      <i class="fas fa-spinner fa-spin"></i>
-      <p><span class="lang-ar">جاري المعالجة...</span><span class="lang-en" style="display:none;">Processing...</span></p>
-    </div>
-  </div>
-
-  <!-- Success Toast -->
-  <div id="toast" class="toast" style="display: none;">
-    <div class="toast-content">
-      <i class="fas fa-check-circle"></i>
-      <span id="toastMessage"></span>
-    </div>
-  </div>
-
-  <!-- Footer -->
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-content">
-        <p class="copyright">
-          <i class="fas fa-code"></i>
-          Programmer: Omar Najh | Email: omarnajh@gmail.com
-        </p>
-        <p class="visitor-counter">
-          <i class="fas fa-users"></i>
-          عدد الزوار: <span id="visitorCount">...</span>
-        </p>
+    <div id="dropOverlay" class="drop-overlay" hidden>
+      <div class="drop-card">
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+        <strong data-i18n="dropTitle">أفلت الملفات لاستيرادها</strong>
+        <span data-i18n="dropDesc">JSON • GeoJSON • KML • CSV</span>
       </div>
     </div>
-  </footer>
 
-  <!-- Scripts -->
-  <script src="config.js"></script>
-  <script src="https://maps.googleapis.com/maps/api/js?&libraries=geometry"></script>
-  <script src="maincode.js"></script>
-  <script>
-    // Language switcher for main app
-    function setLanguage(lang) {
-      var isAr = lang === 'ar';
-      document.documentElement.lang = isAr ? 'ar' : 'en';
-      document.documentElement.dir = isAr ? 'rtl' : 'ltr';
-      document.querySelectorAll('.lang-ar').forEach(e => e.style.display = isAr ? '' : 'none');
-      document.querySelectorAll('.lang-en').forEach(e => e.style.display = isAr ? 'none' : '');
-      var arBtn = document.getElementById('langArBtn');
-      var enBtn = document.getElementById('langEnBtn');
-      if (arBtn && enBtn) {
-        arBtn.classList.toggle('active', isAr);
-        enBtn.classList.toggle('active', !isAr);
-      }
-      if (window.setAppLanguage) window.setAppLanguage(lang);
-    }
-    document.addEventListener('DOMContentLoaded', function() {
-      document.getElementById('langArBtn').onclick = function() { setLanguage('ar'); };
-      document.getElementById('langEnBtn').onclick = function() { setLanguage('en'); };
-      setLanguage('ar'); // Default to Arabic
-    });
-  </script>
+    <div id="drawerBackdrop" class="drawer-backdrop"></div>
+
+    <!-- ── Sidebar ─────────────────────────────────────────────── -->
+    <aside id="sidebar" class="panel sidebar" aria-label="لوحة العمل" data-i18n-aria="sidebarAria">
+      <div class="sidebar-head">
+        <div class="sidebar-title">
+          <span class="panel-kicker" data-i18n="workspace">مساحة العمل</span>
+          <h2 data-i18n="landManagement">إدارة الأراضي</h2>
+        </div>
+        <button id="sidebarClose" class="icon-btn subtle" type="button" title="إخفاء اللوحة" data-i18n-title="hidePanel">
+          <i class="fa-solid fa-chevron-right rtl-flip"></i>
+        </button>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" type="button" role="tab" data-tab="lands" aria-selected="true">
+          <i class="fa-solid fa-vector-square"></i><span data-i18n="tabLands">الأراضي</span><span id="landsCountBadge" class="tab-badge">0</span>
+        </button>
+        <button class="tab" type="button" role="tab" data-tab="coords" aria-selected="false">
+          <i class="fa-solid fa-location-crosshairs"></i><span data-i18n="tabCoords">الإحداثيات</span>
+        </button>
+        <button class="tab" type="button" role="tab" data-tab="layers" aria-selected="false">
+          <i class="fa-solid fa-layer-group"></i><span data-i18n="tabLayers">الطبقات</span>
+        </button>
+      </div>
+
+      <div class="sidebar-body">
+
+        <!-- Lands tab -->
+        <section class="tab-panel active" id="tab-lands" data-panel="lands">
+          <div class="summary-grid">
+            <div class="summary-card">
+              <span class="summary-label" data-i18n="statLands">عدد الأراضي</span>
+              <strong id="statLandCount">0</strong>
+              <small id="statLandSub">—</small>
+            </div>
+            <div class="summary-card accent">
+              <span class="summary-label" data-i18n="statTotalArea">إجمالي المساحة</span>
+              <strong id="statTotalArea">0</strong>
+              <small data-i18n="dunum">دونم</small>
+            </div>
+            <div class="summary-card">
+              <span class="summary-label" data-i18n="statPerimeter">إجمالي المحيط</span>
+              <strong id="statTotalPerimeter">0</strong>
+              <small data-i18n="meter">م</small>
+            </div>
+          </div>
+
+          <div class="section-head">
+            <h3><i class="fa-solid fa-list-ul"></i> <span data-i18n="myLands">أراضي المشروع</span></h3>
+            <button id="addLandBtn" class="btn btn-sm btn-primary" type="button">
+              <i class="fa-solid fa-plus"></i><span data-i18n="addLand">إضافة أرض</span>
+            </button>
+          </div>
+
+          <div class="search-local">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input id="landSearch" type="text" placeholder="تصفية حسب الاسم أو المالك أو الرمز…" data-i18n-placeholder="landSearchPlaceholder">
+          </div>
+
+          <div id="landList" class="land-list"></div>
+        </section>
+
+        <!-- Coordinates tab -->
+        <section class="tab-panel" id="tab-coords" data-panel="coords">
+          <div class="panel-section">
+            <h3><i class="fa-solid fa-location-crosshairs"></i> <span data-i18n="coordInputTitle">إدخال الإحداثيات</span></h3>
+            <p class="section-desc" data-i18n="coordInputDesc">اختر النظام، ثم الصق النقاط لرسم أرض أو خط مباشرة على الخريطة.</p>
+
+            <div class="segmented" id="coordSystemSeg" role="group" aria-label="نظام الإحداثيات">
+              <button type="button" data-system="utm" class="active">UTM</button>
+              <button type="button" data-system="latlon">Lat / Lon</button>
+              <button type="button" data-system="dms">DMS</button>
+            </div>
+
+            <div class="coord-settings-row" id="utmSettingsRow">
+              <label>
+                <span data-i18n="utmZone">منطقة UTM</span>
+                <select id="utmZoneSelect"></select>
+              </label>
+              <label>
+                <span data-i18n="hemisphere">نصف الكرة</span>
+                <select id="utmHemisphere">
+                  <option value="N" data-i18n="north">شمالي (N)</option>
+                  <option value="S" data-i18n="south">جنوبي (S)</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="format-help" id="coordFormatHelp"></div>
+
+            <textarea id="coordinateInput" rows="7" spellcheck="false" dir="ltr" aria-label="الإحداثيات"></textarea>
+
+            <div class="coord-actions">
+              <button id="plotPolygonBtn" class="btn btn-primary btn-block" type="button">
+                <i class="fa-solid fa-draw-polygon"></i><span data-i18n="plotPolygon">رسم الأرض</span>
+              </button>
+              <button id="plotLineBtn" class="btn btn-soft" type="button" title="رسم مسار مفتوح من نفس النقاط" data-i18n-title="plotLineTitle">
+                <i class="fa-solid fa-route"></i><span data-i18n="plotLine">رسم خط</span>
+              </button>
+            </div>
+            <div class="coord-actions secondary">
+              <button id="loadSampleBtn" class="btn btn-ghost btn-sm" type="button">
+                <i class="fa-solid fa-wand-magic-sparkles"></i><span data-i18n="loadSample">تحميل نموذج</span>
+              </button>
+              <button id="clearInputBtn" class="btn btn-ghost btn-sm" type="button">
+                <i class="fa-solid fa-eraser"></i><span data-i18n="clear">مسح</span>
+              </button>
+            </div>
+
+            <div class="hint-card">
+              <i class="fa-solid fa-lightbulb"></i>
+              <span data-i18n="coordHint">يمكنك أيضًا الرسم مباشرة على الخريطة بأداة «رسم أرض»، ثم الضغط على Enter لإنهاء الرسم.</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Layers tab -->
+        <section class="tab-panel" id="tab-layers" data-panel="layers">
+          <div class="panel-section">
+            <h3><i class="fa-solid fa-layer-group"></i> <span data-i18n="basemapTitle">نوع الخريطة</span></h3>
+            <div class="basemap-grid" id="basemapGrid"></div>
+          </div>
+
+          <div class="panel-section">
+            <h3><i class="fa-solid fa-sliders"></i> <span data-i18n="overlaysTitle">عناصر العرض</span></h3>
+            <label class="switch-row">
+              <span><i class="fa-solid fa-tag"></i> <span data-i18n="showLabels">أسماء الأراضي والمساحات</span></span>
+              <input type="checkbox" id="toggleLabels" class="switch" checked>
+            </label>
+            <label class="switch-row">
+              <span><i class="fa-solid fa-ruler-combined"></i> <span data-i18n="showMeasurements">أطوال أضلاع الأرض المحددة</span></span>
+              <input type="checkbox" id="toggleMeasurements" class="switch" checked>
+            </label>
+            <label class="switch-row">
+              <span><i class="fa-solid fa-circle-dot"></i> <span data-i18n="showVertices">نقاط التحكم (الرؤوس)</span></span>
+              <input type="checkbox" id="toggleVertices" class="switch" checked>
+            </label>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-head">
+              <h3><i class="fa-solid fa-shapes"></i> <span data-i18n="elementsTitle">العناصر المرسومة</span></h3>
+              <span id="elementsCount" class="count-pill">0</span>
+            </div>
+            <div id="elementsList" class="elements-list"></div>
+          </div>
+
+          <div class="panel-section">
+            <h3><i class="fa-regular fa-keyboard"></i> <span data-i18n="shortcutsTitle">اختصارات سريعة</span></h3>
+            <div class="shortcuts-grid">
+              <span><kbd>V</kbd> <span data-i18n="toolSelect">تحديد</span></span>
+              <span><kbd>P</kbd> <span data-i18n="toolPolygon">رسم أرض</span></span>
+              <span><kbd>L</kbd> <span data-i18n="toolLine">رسم خط</span></span>
+              <span><kbd>M</kbd> <span data-i18n="toolMeasure">قياس مسافة</span></span>
+              <span><kbd>K</kbd> <span data-i18n="toolPin">علامة</span></span>
+              <span><kbd>Enter</kbd> <span data-i18n="finish">إنهاء</span></span>
+              <span><kbd>Esc</kbd> <span data-i18n="cancel">إلغاء</span></span>
+              <span><kbd>F</kbd> <span data-i18n="fitAll">عرض الكل</span></span>
+            </div>
+          </div>
+
+          <div class="panel-section danger-zone">
+            <h3 class="danger-title"><i class="fa-solid fa-triangle-exclamation"></i> <span data-i18n="clearTitle">مسح البيانات</span></h3>
+            <p class="section-desc" data-i18n="clearDesc">يمكنك التراجع عن أي مسح باستخدام Ctrl+Z.</p>
+            <div class="danger-actions">
+              <button id="clearElementsBtn" class="btn btn-soft btn-sm" type="button">
+                <i class="fa-solid fa-eraser"></i><span data-i18n="clearElements">مسح الخطوط والعلامات</span>
+              </button>
+              <button id="clearAllBtn" class="btn btn-danger-soft btn-sm" type="button">
+                <i class="fa-solid fa-trash-can"></i><span data-i18n="clearAll">مسح جميع الأراضي</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="sidebar-foot">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span data-i18n="autosaveNote">يتم حفظ المشروع تلقائيًا على هذا الجهاز</span>
+      </div>
+    </aside>
+
+    <!-- ── Inspector ───────────────────────────────────────────── -->
+    <aside id="inspector" class="panel inspector" aria-label="تفاصيل الأرض" data-i18n-aria="inspectorAria" hidden>
+      <div class="inspector-head">
+        <div>
+          <span class="panel-kicker" data-i18n="selectedLand">الأرض المحددة</span>
+          <h2 id="inspectorCode">—</h2>
+        </div>
+        <button id="inspectorClose" class="icon-btn subtle" type="button" title="إغلاق" data-i18n-title="close">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="inspector-body">
+        <div class="inspector-hero">
+          <span class="hero-swatch" id="inspectorSwatch"></span>
+          <div class="hero-titles">
+            <strong id="inspectorHeroName">—</strong>
+            <span id="inspectorHeroMeta">—</span>
+          </div>
+          <button id="focusParcelBtn" class="icon-btn subtle" type="button" title="تركيز على الأرض" data-i18n-title="focusLand">
+            <i class="fa-solid fa-crosshairs"></i>
+          </button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box primary">
+            <span data-i18n="areaDunum">المساحة (دونم)</span>
+            <strong id="insAreaDunum">0</strong>
+          </div>
+          <div class="stat-box">
+            <span data-i18n="areaM2">المساحة (م²)</span>
+            <strong id="insAreaM2">0</strong>
+          </div>
+          <div class="stat-box">
+            <span data-i18n="perimeterM">المحيط (م)</span>
+            <strong id="insPerimeter">0</strong>
+          </div>
+          <div class="stat-box">
+            <span data-i18n="vertices">عدد الرؤوس</span>
+            <strong id="insVertices">0</strong>
+          </div>
+        </div>
+
+        <div class="inspector-section">
+          <h4><i class="fa-solid fa-pen-to-square"></i> <span data-i18n="landData">بيانات الأرض</span></h4>
+          <div class="field">
+            <label for="insName" data-i18n="landName">اسم الأرض</label>
+            <input id="insName" type="text" maxlength="80" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="insOwner" data-i18n="owner">المالك / المستثمر</label>
+            <input id="insOwner" type="text" maxlength="80" autocomplete="off" placeholder="اسم المالك أو الجهة" data-i18n-placeholder="ownerPlaceholder">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="insCode" data-i18n="landCode">رمز الأرض</label>
+              <input id="insCode" type="text" maxlength="24" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="insUse" data-i18n="landUse">الاستخدام</label>
+              <select id="insUse"></select>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="insStatus" data-i18n="landStatus">حالة الحيازة</label>
+              <select id="insStatus"></select>
+            </div>
+            <div class="field field-color">
+              <label for="insColor" data-i18n="landColor">اللون</label>
+              <input id="insColor" type="color" class="color-input">
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-label-row">
+              <label for="insOpacity" data-i18n="fillOpacity">شفافية التعبئة</label>
+              <span id="insOpacityValue">28%</span>
+            </div>
+            <input id="insOpacity" type="range" min="0.05" max="0.75" step="0.01">
+          </div>
+          <div class="field">
+            <label for="insNotes" data-i18n="notes">ملاحظات</label>
+            <textarea id="insNotes" rows="2" maxlength="600" placeholder="أي تفاصيل إضافية عن الأرض…" data-i18n-placeholder="notesPlaceholder"></textarea>
+          </div>
+          <label class="switch-row compact">
+            <span><i class="fa-solid fa-lock"></i> <span data-i18n="lockGeometry">قفل الشكل (منع تعديل الرؤوس)</span></span>
+            <input type="checkbox" id="insLocked" class="switch">
+          </label>
+          <div id="lockedHint" class="hint-card warning" hidden>
+            <i class="fa-solid fa-lock"></i>
+            <span data-i18n="lockedHint">الشكل مقفل — افتح القفل لتعديل الرؤوس على الخريطة.</span>
+          </div>
+        </div>
+
+        <div class="inspector-section">
+          <h4><i class="fa-solid fa-location-dot"></i> <span data-i18n="centroidTitle">مركز الأرض والإحداثيات</span></h4>
+          <div class="coord-matrix">
+            <div><span data-i18n="latitude">خط العرض</span><code id="insLat">—</code></div>
+            <div><span data-i18n="longitude">خط الطول</span><code id="insLng">—</code></div>
+            <div><span data-i18n="utmEasting">Easting</span><code id="insEasting">—</code></div>
+            <div><span data-i18n="utmNorthing">Northing</span><code id="insNorthing">—</code></div>
+          </div>
+        </div>
+
+        <details class="inspector-section edge-details" id="edgeDetails">
+          <summary>
+            <span><i class="fa-solid fa-ruler-combined"></i> <span data-i18n="edgeLengths">أطوال الأضلاع</span></span>
+            <span class="count-pill" id="edgeCount">0</span>
+          </summary>
+          <div id="edgeList" class="edge-list"></div>
+        </details>
+
+        <div class="inspector-actions">
+          <button id="printParcelBtn" class="btn btn-soft btn-sm" type="button">
+            <i class="fa-solid fa-print"></i><span data-i18n="printLand">طباعة الأرض</span>
+          </button>
+          <button id="exportParcelBtn" class="btn btn-soft btn-sm" type="button">
+            <i class="fa-solid fa-file-export"></i><span data-i18n="exportLand">تصدير</span>
+          </button>
+          <button id="duplicateParcelBtn" class="btn btn-soft btn-sm" type="button">
+            <i class="fa-regular fa-clone"></i><span data-i18n="duplicate">تكرار</span>
+          </button>
+          <button id="copyParcelBtn" class="btn btn-soft btn-sm" type="button">
+            <i class="fa-regular fa-copy"></i><span data-i18n="copyCoords">نسخ الإحداثيات</span>
+          </button>
+          <button id="deleteParcelBtn" class="btn btn-danger-soft btn-sm wide" type="button">
+            <i class="fa-regular fa-trash-can"></i><span data-i18n="deleteLand">حذف الأرض</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── Floating map tool rail ─────────────────────────────── -->
+    <div class="tool-rail" id="toolRail" role="toolbar" aria-label="أدوات الخريطة" data-i18n-aria="toolbarAria">
+      <button class="tool-btn active" type="button" data-tool="select" title="تحديد وتحريك (V)" data-i18n-title="toolSelectTitle">
+        <i class="fa-solid fa-arrow-pointer"></i><span class="tool-tip" data-i18n="toolSelect">تحديد</span>
+      </button>
+      <button class="tool-btn" type="button" data-tool="polygon" title="رسم أرض / مضلع (P)" data-i18n-title="toolPolygonTitle">
+        <i class="fa-solid fa-draw-polygon"></i><span class="tool-tip" data-i18n="toolPolygon">رسم أرض</span>
+      </button>
+      <button class="tool-btn" type="button" data-tool="line" title="رسم خط (L)" data-i18n-title="toolLineTitle">
+        <i class="fa-solid fa-route"></i><span class="tool-tip" data-i18n="toolLine">رسم خط</span>
+      </button>
+      <button class="tool-btn" type="button" data-tool="measure" title="قياس مسافة (M)" data-i18n-title="toolMeasureTitle">
+        <i class="fa-solid fa-ruler"></i><span class="tool-tip" data-i18n="toolMeasure">قياس مسافة</span>
+      </button>
+      <button class="tool-btn" type="button" data-tool="pin" title="إضافة علامة (K)" data-i18n-title="toolPinTitle">
+        <i class="fa-solid fa-map-pin"></i><span class="tool-tip" data-i18n="toolPin">علامة</span>
+      </button>
+      <span class="rail-sep" aria-hidden="true"></span>
+      <button class="tool-btn" type="button" id="fitAllBtn" title="عرض جميع العناصر (F)" data-i18n-title="fitAllTitle">
+        <i class="fa-solid fa-expand"></i><span class="tool-tip" data-i18n="fitAll">عرض الكل</span>
+      </button>
+      <button class="tool-btn" type="button" id="locateBtn" title="موقعي الحالي" data-i18n-title="locateTitle">
+        <i class="fa-solid fa-location-crosshairs"></i><span class="tool-tip" data-i18n="locate">موقعي</span>
+      </button>
+      <button class="tool-btn" type="button" id="fullscreenBtn" title="ملء الشاشة" data-i18n-title="fullscreen">
+        <i class="fa-solid fa-maximize"></i><span class="tool-tip" data-i18n="fullscreen">ملء الشاشة</span>
+      </button>
+    </div>
+
+    <!-- ── Drawing command banner ─────────────────────────────── -->
+    <div class="draw-banner" id="drawBanner" hidden>
+      <span class="draw-icon"><i class="fa-solid fa-draw-polygon" id="drawIcon"></i></span>
+      <div class="draw-text">
+        <strong id="drawTitle"></strong>
+        <span id="drawHint"></span>
+      </div>
+      <div class="draw-stats" id="drawStats"></div>
+      <div class="draw-actions">
+        <button id="drawUndoPoint" class="btn btn-sm btn-ghost" type="button" title="حذف آخر نقطة (Backspace)" data-i18n-title="removeLastPoint">
+          <i class="fa-solid fa-delete-left"></i>
+        </button>
+        <button id="drawFinish" class="btn btn-sm btn-primary" type="button">
+          <i class="fa-solid fa-check"></i><span data-i18n="finish">إنهاء</span>
+        </button>
+        <button id="drawCancel" class="btn btn-sm btn-soft" type="button">
+          <i class="fa-solid fa-xmark"></i><span data-i18n="cancel">إلغاء</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ── Zoom fabs ──────────────────────────────────────────── -->
+    <div class="fabs" id="fabs">
+      <button class="fab" type="button" id="zoomInBtn" title="تكبير" data-i18n-title="zoomIn"><i class="fa-solid fa-plus"></i></button>
+      <button class="fab" type="button" id="zoomOutBtn" title="تصغير" data-i18n-title="zoomOut"><i class="fa-solid fa-minus"></i></button>
+    </div>
+
+    <!-- ── Bottom dock: scale, cursor coordinates, attribution ── -->
+    <div class="map-dock" id="mapDock">
+      <div class="scale-wrap" title="مقياس الرسم" data-i18n-title="scale">
+        <div class="scale-line" id="scaleLine"></div>
+        <span id="scaleLabel">—</span>
+      </div>
+      <span class="dock-sep"></span>
+      <div class="coord-readout">
+        <i class="fa-solid fa-location-dot"></i>
+        <span id="cursorLatLng">— , —</span>
+        <span id="cursorUtm">UTM — , —</span>
+      </div>
+      <div class="dock-spacer"></div>
+      <div class="map-credit" id="mapCredit">Leaflet</div>
+    </div>
+
+    <!-- Toasts -->
+    <div class="toast-stack" id="toasts" aria-live="polite" aria-atomic="false"></div>
+  </div>
+
+  <!-- Modal host -->
+  <div id="modalRoot"></div>
+
+  <!-- Loading overlay -->
+  <div id="loadingOverlay" class="loading-overlay" hidden>
+    <div class="loading-card">
+      <span class="loading-spinner"><i class="fa-solid fa-circle-notch fa-spin"></i></span>
+      <strong id="loadingText" data-i18n="loading">جاري المعالجة…</strong>
+    </div>
+  </div>
+
+  <!-- Hidden file input for imports -->
+  <input type="file" id="fileInput" accept=".json,.geojson,.kml,.csv,application/json,application/geo+json,text/csv" multiple hidden>
+</div>
+
+<!-- High resolution print target (only visible while printing) -->
+<div id="printOutput" class="print-output" aria-hidden="true"></div>
+
+<script src="config.js"></script>
+<script src="printcode.js"></script>
+<script src="maincode.js"></script>
 </body>
 </html>
